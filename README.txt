@@ -1,0 +1,65 @@
+RADAR v1.0.2
+Real-time Atlas of Dates, Agendas & Regions
+
+Open index.html in a modern browser. There is no installation step.
+The event list and filters work without a network connection. Connect
+to the internet for the map, instructor photos and fresh schedules.
+
+RADAR is an independent community project. It is not affiliated with,
+endorsed by, or sponsored by the SANS Institute. Confirm venue, dates,
+course availability and instructor assignments on the official event
+page before booking travel.
+
+Find a friend
+-------------
+1. On Global Map, add each instructor by name. You can also paste
+   full names separated by commas.
+2. Select Match All to find shared events. Use Any for either schedule.
+3. Select Show in-person only to exclude virtual classes. Compare
+   teaching dates in the event details. An event can span several weeks.
+
+A course and a named instructor can match different sessions at the
+same event. To find open assignments for a particular class, select
+that class and TBD (Needs Instructor). Class Gaps lists events with
+unpublished lineups separately from known gaps.
+
+Explore and save
+----------------
+Hover over a cluster of pins to spread them out. Choose a pin or press
+Escape to close the group. Drag the sidebar edge or the divider above
+the list to resize the panes. Double-click either divider to reset it.
+
+Save copy creates a dated HTML snapshot without your current map view,
+filter choices or personal blackout dates. Each download is independent.
+For future RADAR software releases, use Latest online if present, or
+return to the link where you got the app. The Python script refreshes
+event data only.
+
+Refresh event data locally (optional)
+--------------------------------------
+Extract index.html and update_radar.py together into a writable folder.
+The updater uses Python 3.8 or newer and its standard library. From the
+extracted folder, run the command for your system.
+
+Windows PowerShell
+  py -3 .\update_radar.py --open
+
+macOS or Linux
+  python3 update_radar.py --open
+
+If Windows has Python without the py launcher, use python instead of
+py -3. A refresh can take several minutes. Run only one at a time.
+The script writes the selected HTML and sans_events_data.json. It
+keeps previous files as .bak backups. Use --check in place of --open
+to check the selected HTML locally without writing or downloading.
+
+The updater looks beside the script. It prefers index.html and accepts
+a single recognized RADAR copy if index.html is absent. It never edits
+every dated copy at once. To choose another file, add --html and the
+quoted filename. For example, on macOS or Linux
+
+  python3 update_radar.py --html "radar_v1.0.2_2026-12-20.html" --check
+
+The Update panel also offers local helper mode and JSON import. A
+helper session updates the file shown in its terminal. An imported
+JSON file changes the page in memory until you use Save copy.
