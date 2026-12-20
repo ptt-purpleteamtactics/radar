@@ -1,0 +1,63 @@
+name: Publish RADAR
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 10 * * *'
+
+# Only one publisher may update the site at a time.
+concurrency:
+  group: radar-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.RADAR_AUTO_REFRESH == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Read the published source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Get the site's public address
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Verify the source snapshot
+        run: python3 -B update_radar.py --check
+      - name: Refresh event data only when enabled
+        if: vars.RADAR_AUTO_REFRESH == 'true'
+        run: python3 -B update_radar.py --html index.html
+      - name: Prepare the site and download from one snapshot
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          test -n "$PAGES_BASE_URL"
+          python3 -B build_site.py --base-url "$PAGES_BASE_URL"
+      - name: Upload the public files
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish website and ZIP
+        id: deployment
+        uses: actions/deploy-pages@v4
