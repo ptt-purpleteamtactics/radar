@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t9/KNb9IbuSajD15gfxagY2S0ihUEVeMgzaB0v3VQsE=' 'sha256-hmS35FTGsW25O8gKXkQhrtaE1DI/xZcxpxi+FpEwJ2s=' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.contentstack.io https://www.sans.org https://sans.org https://server.arcgisonline.com https://unpkg.com/leaflet@1.9.4/dist/images/; connect-src http://127.0.0.1:*; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t9/KNb9IbuSajD15gfxagY2S0ihUEVeMgzaB0v3VQsE=' 'sha256-oOI5bC7N4OueqWVoy1QzspsjnQ4ILTgrYU15ho2nz/4=' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.contentstack.io https://www.sans.org https://sans.org https://server.arcgisonline.com https://unpkg.com/leaflet@1.9.4/dist/images/; connect-src http://127.0.0.1:* https://ptt-purpleteamtactics.github.io/radar/index.html; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>RADAR — Unofficial SANS Training Explorer</title>
-<meta name="radar-version" content="v1.3.0" />
+<meta name="radar-version" content="v1.4.0" />
+<meta name="radar-snapshot" content="2026-12-19T00:50:45+00:00|7f7b5d15df14adbb91f2dfef64b022125dcf8c4f98ccef333d79210848697e14" />
 <meta name="description" content="Explore public SANS training dates, courses, locations and instructors with RADAR, an independent community project." />
 <meta name="theme-color" content="#00132C" />
 <!-- RADAR_PUBLISH_META -->
@@ -1756,6 +1757,62 @@ if (location.protocol === "file:") {
     .radar-type { width: 49px; }
     .mode-btn { padding-inline: 6px; }
   }
+
+  /* Reserve the date's position for an available release. */
+  .updated-label.has-release {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+  .has-release > :is(#stampLabel,#lblUpdated,#btnWhatChanged) { display: none; }
+  #refreshRadar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid rgba(93,230,222,.56);
+    border-radius: 8px;
+    padding: 4px 9px;
+    background: rgba(26,184,182,.13);
+    color: #89F2E6;
+    text-decoration: none;
+    text-align: left;
+    white-space: nowrap;
+  }
+  #refreshRadar:hover { background: rgba(26,184,182,.24); border-color: #89F2E6; }
+  #refreshRadar:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+  #refreshRadar strong { color: #F2FFFF; font-size: 12px; font-weight: 700; }
+  #releaseKind { font-size: 10.5px; font-weight: 600; }
+  .release-symbol { position: relative; display: inline-flex; flex: none; }
+  .release-symbol::after {
+    content: ""; position: absolute; top: -1px; right: -1px;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: #88FFF0; box-shadow: 0 0 7px 1px #39DED9;
+  }
+  .release-announcement {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  .release-panel {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px;
+    background: #F0FAFA; padding: 10px 13px; border: 1px solid #B3DEDF;
+    border-radius: 9px; margin-bottom: 12px;
+  }
+  .release-summary { flex: 1 1 190px; color: #103954; font-size: 13px; line-height: 1.35; }
+  .release-summary small { display: block; color: #436278; font-size: 11.5px; }
+  #checkRelease { color: #005765; background: #D4EEEE; font-size: 12px; }
+  #checkRelease:hover { background: #C4E6E8; }
+  #checkRelease:disabled { opacity: .65; cursor: wait; }
+  #releaseLink { text-decoration: none; font-size: 12px; }
+  @media (max-width: 1180px) {
+    #refreshRadar { padding: 5px; width: 31px; height: 31px; }
+    .release-copy { display: none; }
+  }
+  @media (max-width: 515px) {
+    .has-release + #sansHome span { display: none; }
+    .has-release + #sansHome svg { display: block; }
+    .has-release + #sansHome { width: 22px; justify-content: center; }
+  }
 </style>
 </head>
 <body>
@@ -1878,7 +1935,16 @@ if (location.protocol === "file:") {
       <div class="kpi-pill"><span class="kpi-dot greyed"></span><span id="kpiGreyed">0</span> Greyed Out</div>
     </div>
     <div class="updated-label">
-      <span>Last updated</span>
+      <span id="stampLabel">Last updated</span>
+      <a class="hidden" id="refreshRadar" rel="noopener noreferrer">
+        <span class="release-symbol" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3.6A8.7 8.7 0 0 0 3.5 12M3.5 6.8V12h5.2M20.5 12A8.7 8.7 0 0 1 6 18.5M20.5 17.2V12h-5.2"/>
+          </svg>
+        </span>
+        <span class="release-copy"><span id="releaseKind"></span><strong id="releaseAction"></strong></span>
+      </a>
+      <span id="releaseAnnouncement" class="release-announcement" role="status" aria-atomic="true"></span>
       <strong id="lblUpdated">—</strong>
       <button type="button" class="link-changes hidden" id="btnWhatChanged">What changed?</button>
     </div>
@@ -2153,7 +2219,7 @@ if (location.protocol === "file:") {
 </div>
 
 <footer class="radar-footer" id="radarFooter">
-  <span class="radar-version" title="RADAR version">v1.3.0</span>
+  <span class="radar-version" title="RADAR version">v1.4.0</span>
   <span class="rf-text">
     <span class="rf-long">Unofficial community tool. No affiliation with or endorsement by the SANS Institute.</span>
     <span class="rf-short">Unofficial tool. No SANS affiliation or endorsement.</span>
@@ -2171,7 +2237,7 @@ if (location.protocol === "file:") {
 <div class="modal-backdrop" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateHeading">
   <div class="modal-card update-card">
     <div class="modal-head">
-      <h3 id="updateHeading"><span id="updateTitle">Update RADAR</span> <span class="radar-version">v1.3.0</span></h3>
+      <h3 id="updateHeading"><span id="updateTitle">Update RADAR</span> <span class="radar-version">v1.4.0</span></h3>
       <button class="modal-close" id="btnCloseUpdate" aria-label="Close">&times;</button>
     </div>
     <div class="modal-body update-body">
@@ -2180,8 +2246,17 @@ if (location.protocol === "file:") {
         <summary>Privacy and external services</summary>
         <p>RADAR filters locations, classes, instructor names and blackout dates in your browser. It does not request your device location. Your filters and blackout dates stay out of saved copies.</p>
         <p>GitHub Pages hosts this site. Online resources include Leaflet from unpkg, Fira Sans from Google Fonts, Esri map tiles and instructor photos from Contentstack or SANS. These providers can receive your IP address and file requests, which can reveal the map area or a photo you viewed. Following a link visits the linked site.</p>
+        <p>When online, RADAR and its saved HTML copies periodically request the first 4 KB of the published page on GitHub Pages to check the app version and event data. These checks send no filters, instructor names, map coordinates or event data.</p>
         <p>The optional Python updater requests public information from SANS. It may send an unresolved event location to OpenStreetMap’s Nominatim geocoder.</p>
       </details>
+      <div class="release-panel">
+        <div class="release-summary" role="status" aria-atomic="true">
+          <strong id="releaseStatus">App and event updates</strong>
+          <small id="releaseDetail">Checks automatically while you’re online.</small>
+        </div>
+        <button type="button" class="btn-secondary" id="checkRelease">Check now</button>
+        <a class="btn-primary hidden" id="releaseLink" rel="noopener noreferrer"></a>
+      </div>
       <div class="update-box hidden" id="webTools">
         <h4>Take RADAR with you</h4>
         <p class="data-stamp" id="webStamp"></p>
@@ -2191,7 +2266,7 @@ if (location.protocol === "file:") {
           <a class="btn-primary hidden" id="webZip" href="./RADAR.zip" download="RADAR.zip">Download ZIP</a>
           <button type="button" class="btn-secondary" id="webSave">Save HTML</button>
         </div>
-        <p class="helper-note">The online map shows the last published schedule. Reload this page to check for a newer copy. Internet access is needed for the basemap and instructor photos.</p>
+        <p class="helper-note">Save HTML keeps the schedule currently open in this tab. Internet access is needed for the basemap and instructor photos.</p>
       </div>
       <div id="localTools">
       <div class="before-box">
@@ -2243,7 +2318,7 @@ if (location.protocol === "file:") {
           <input type="file" id="fileJsonInput" aria-label="Import public SANS event data JSON" accept=".json,application/json" style="font-size:12px;max-width:100%;" />
           <button class="btn-secondary" id="btnSaveHtml">Save Updated Standalone HTML</button>
         </div>
-        <p id="localDownloadHelp" class="helper-note">Downloads (including <strong>Save copy</strong> in the header) are named <code>radar_v1.3.0_&lt;date&gt;.html</code> and omit filters, personal blackout dates and the current map view. Keep the copy beside the script. It prefers <code>index.html</code>. Add <code>--html "filename.html"</code> to select another copy or use <code>--check</code> to verify the selected file offline.</p>
+        <p id="localDownloadHelp" class="helper-note">Downloads (including <strong>Save copy</strong> in the header) are named <code>radar_v1.4.0_&lt;date&gt;.html</code> and omit filters, personal blackout dates and the current map view. Keep the copy beside the script. It prefers <code>index.html</code>. Add <code>--html "filename.html"</code> to select another copy or use <code>--check</code> to verify the selected file offline.</p>
       </div>
       <div class="change-summary hidden" id="changeSummary" aria-live="polite"></div>
       <div class="update-status" id="liveStatus" role="status" aria-live="polite"></div>
@@ -6039,21 +6114,22 @@ if (location.protocol === "file:") {
   var hosted = /^https?:$/.test(location.protocol) && !localPreview;
   var siteMeta = document.querySelector('meta[name="radar-home"]');
   var zipMeta = document.querySelector('meta[name="radar-package"]');
+  var releaseEndpoint = "https://ptt-purpleteamtactics.github.io/radar/index.html";
   if (hosted) {
     // Only local copies can contact the optional helper. This extra policy
     // stays out of the initial export template used by Save copy.
     var networkPolicy = document.createElement("meta");
     networkPolicy.httpEquiv = "Content-Security-Policy";
-    networkPolicy.content = "connect-src 'none'";
+    networkPolicy.content = "connect-src " + releaseEndpoint;
     document.head.appendChild(networkPolicy);
     $("localTools").classList.add("hidden");
     $("localDownloadHelp").classList.add("hidden");
     $("importNumber").classList.add("hidden");
     $("webTools").classList.remove("hidden");
-    $("updateTitle").textContent = "RADAR downloads";
+    $("updateTitle").textContent = "Downloads and updates";
     $("btnOpenUpdate").querySelector(".btn-text").textContent = "Get app";
     $("btnOpenUpdate").setAttribute("aria-label", "Get RADAR");
-    $("btnOpenUpdate").setAttribute("data-tip", "Save RADAR for local use or import event data.");
+    $("btnOpenUpdate").setAttribute("data-tip", "Check for updates, download RADAR or import event data.");
     if (zipMeta && zipMeta.content === "RADAR.zip") {
       ["footerZip", "webZip", "zipHelp"].forEach(function(id) { $(id).classList.remove("hidden"); });
     }
@@ -6297,6 +6373,7 @@ if (location.protocol === "file:") {
     }
     lastChange = { diff: diff, label: label, at: new Date() };
     renderChangeSummary();
+    onDataImport();
     return check;
   }
 
@@ -6400,7 +6477,11 @@ if (location.protocol === "file:") {
     }
     var jsonStr = JSON.stringify(DATA).replace(/</g, "\\u003c").replace(/\/\*__/g, "\\u002f*__")
       .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
-    return standaloneTemplate.slice(0, pos) + jsonStr + standaloneTemplate.slice(pos + dataTemplate.length);
+    var prefix = standaloneTemplate.slice(0, pos);
+    if (savedMarker) {
+      prefix = prefix.replace(/(<meta\s+name="radar-snapshot" content=")[^"]*"/, "$1" + savedMarker + '"');
+    }
+    return prefix + jsonStr + standaloneTemplate.slice(pos + dataTemplate.length);
   }
 
   // Dated names keep several saved copies apart in Downloads.
@@ -6408,7 +6489,7 @@ if (location.protocol === "file:") {
     var d = new Date(DATA && DATA.updated_iso ? DATA.updated_iso : NaN);
     if (isNaN(d.getTime())) d = new Date();
     function pad(n) { return (n < 10 ? "0" : "") + n; }
-    return "radar_v1.3.0_" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".html";
+    return "radar_v1.4.0_" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".html";
   }
 
   function downloadStandalone() {
@@ -6444,6 +6525,168 @@ if (location.protocol === "file:") {
     if (box && box.scrollIntoView) box.scrollIntoView({ block: "nearest" });
   });
 
+  // Only compare publication metadata. Never insert HTML from a check into this document.
+  var onDataImport = function() {};
+  var savedMarker = "";
+  function startReleaseChecks() {
+    var localVersion = document.querySelector('meta[name="radar-version"]').content;
+    var marker = document.querySelector('meta[name="radar-snapshot"]').content.split("|");
+    var imported = Date.parse(marker[0]) !== Date.parse(DATA.updated_iso);
+    var localDigest = imported ? "" : marker[1];
+    var lastResult = null, lastPoll = 0, busy = false, shown = "";
+    var stamp = $("refreshRadar").parentNode;
+    var here = new URL(location.href);
+    var official = hosted && here.origin === new URL(releaseEndpoint).origin &&
+      /^\/radar\/(?:index\.html)?$/.test(here.pathname);
+    if (official && here.searchParams.has("radar-refresh")) {
+      here.searchParams.delete("radar-refresh");
+      try { history.replaceState(history.state, "", here.href); } catch (ignore) {}
+    }
+
+    function compareVersion(remote) {
+      var a = remote.slice(1).split("."), b = localVersion.slice(1).split(".");
+      for (var i = 0; i < 3; i++) {
+        var delta = Number(a[i]) - Number(b[i]);
+        if (delta) return delta;
+      }
+      return 0;
+    }
+
+    async function readPublication(response) {
+      if (response.status !== 206 && response.status !== 200) throw new Error("Update check unavailable");
+      // A server can ignore Range. Stop reading once the head has arrived.
+      var head = "";
+      if (response.body && response.body.getReader) {
+        var reader = response.body.getReader(), decoder = new TextDecoder();
+        try {
+          while (head.length < 4096) {
+            var chunk = await reader.read();
+            if (chunk.done) break;
+            head += decoder.decode(chunk.value.subarray(0, 4096 - head.length), { stream: true });
+            if (/name="radar-snapshot"[^>]*>/.test(head)) break;
+          }
+        } finally { reader.cancel().catch(function() {}); }
+      } else {
+        head = (await response.text()).slice(0, 4096);
+      }
+      var version = /<meta\s+name="radar-version" content="(v\d{1,6}\.\d{1,6}\.\d{1,6})"\s*\/?>/.exec(head);
+      if (!version) throw new Error("Missing release version");
+      var order = compareVersion(version[1]);
+      if (order < 0) return { older: true };
+      var snapshot = /<meta\s+name="radar-snapshot" content="(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00)\|([0-9a-f]{64})"\s*\/?>/.exec(head);
+      if (!snapshot || !Number.isFinite(Date.parse(snapshot[1]))) throw new Error("Missing event marker");
+      return { version: version[1], app: order > 0, date: snapshot[1], digest: snapshot[2] };
+    }
+
+    function showResult(result) {
+      var newerEvents = !result.older && result.digest !== localDigest &&
+        Date.parse(result.date) > Date.parse(DATA.updated_iso);
+      var active = !!(newerEvents || result.app);
+      var action = official && !imported ? "Refresh RADAR" : "Open latest ↗";
+      var kind = result.app ? (newerEvents ? "App + events" : "RADAR " + result.version) : "Events updated";
+      var description = result.app ? "RADAR " + result.version + (newerEvents ? " and new event data" : "") + " available" :
+        (newerEvents ? "New event data available" : "No updates available");
+      var key = active ? [result.app ? result.version : "", newerEvents ? result.digest : ""].join("|") : "";
+      var changed = key !== shown;
+      shown = key;
+      stamp.classList.toggle("has-release", active);
+      $("releaseStatus").textContent = result.older ? "This copy is ahead of the published app" : description;
+      var info = "Checked " + result.checked;
+      if (newerEvents) info += " · Events updated " + formatUpdatedStamp({ updated_iso: result.date });
+      if (active && (!official || imported)) info += " · Opens online in a new tab. Your copy stays here.";
+      $("releaseDetail").textContent = info;
+      var message = description + ". " + action + (official && !imported ? "." : " in a new tab.");
+      $("releaseKind").textContent = kind;
+      $("releaseAction").textContent = $("releaseLink").textContent = action;
+      $("refreshRadar").setAttribute("aria-label", message);
+      $("refreshRadar").setAttribute("data-tip", message);
+      var target = new URL(official ? here.href : releaseEndpoint);
+      target.searchParams.set("radar-refresh", String(Date.now()));
+      [$("refreshRadar"), $("releaseLink")].forEach(function(link) {
+        link.classList.toggle("hidden", !active);
+        if (active) {
+          link.href = target.href;
+          link.target = official && !imported ? "_self" : "_blank";
+        } else link.removeAttribute("href");
+      });
+      if (changed) {
+        $("releaseAnnouncement").textContent = active ? message : "";
+        if (active) radarPing();
+      }
+    }
+
+    function unavailable(offline) {
+      if (!shown) $("releaseStatus").textContent = offline ? "You’re offline" : "Couldn’t check for updates";
+      $("releaseDetail").textContent = offline ? "RADAR will check when you reconnect." :
+        "Couldn’t reach the latest publication. RADAR will try again automatically.";
+    }
+
+    async function check(manual) {
+      if (busy || (!manual && (document.hidden || Date.now() - lastPoll < 60000))) return;
+      if (navigator.onLine === false) { unavailable(true); return; }
+      lastPoll = Date.now();
+      busy = true;
+      var button = $("checkRelease"), timer;
+      button.disabled = true;
+      if (manual) button.textContent = "Checking…";
+      try {
+        var controller = new AbortController();
+        timer = setTimeout(function() { controller.abort(); }, 10000);
+        var response = await fetch(releaseEndpoint + "?radar-check=" + lastPoll, {
+          cache: "no-store", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
+          headers: { Range: "bytes=0-4095" }, signal: controller.signal
+        });
+        var result = await readPublication(response);
+        result.checked = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        lastResult = result;
+        showResult(result);
+      } catch (ignore) {
+        unavailable(navigator.onLine === false);
+      } finally {
+        clearTimeout(timer);
+        button.disabled = false;
+        busy = false;
+        button.textContent = "Check now";
+      }
+    }
+    // A JSON import has no publication marker. Compute it once, locally, so
+    // exporting the imported schedule keeps a useful comparison baseline.
+    onDataImport = async function() {
+      var current = DATA;
+      imported = true;
+      localDigest = "";
+      savedMarker = "imported";
+      try {
+        if (window.crypto && crypto.subtle && Number.isFinite(Date.parse(current.updated_iso))) {
+          var payload = JSON.stringify(current.events, function(key, value) {
+            if (key === "delivery_from_previous" || key === "end_from_previous") return undefined;
+            if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+            var sorted = Object.create(null);
+            Object.keys(value).sort().forEach(function(k) { sorted[k] = value[k]; });
+            return sorted;
+          });
+          var bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+          if (current !== DATA) return;
+          localDigest = Array.from(new Uint8Array(bytes), function(n) {
+            return n.toString(16).padStart(2, "0");
+          }).join("");
+          savedMarker = new Date(current.updated_iso).toISOString() + "|" + localDigest;
+        }
+      } catch (ignore) { /* A local timestamp still protects newer imports. */ }
+      if (lastResult && current === DATA) showResult(lastResult);
+    };
+    if (imported) onDataImport();
+    function resume() { check(false); }
+    $("checkRelease").addEventListener("click", function() { check(true); });
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("focus", resume);
+    window.addEventListener("pageshow", function(e) { if (e.persisted) resume(); });
+    window.addEventListener("online", function() { lastPoll = 0; resume(); });
+    window.addEventListener("offline", function() { unavailable(true); });
+    setTimeout(resume, 1800);
+    setInterval(resume, 15 * 60 * 1000);
+  }
+
   // ---------------- Boot ----------------
   bootNotices.forEach(function(n, i) { showBanner(n[0], n[1], n[2], "data-" + i); });
   if (!LEAFLET_OK) {
@@ -6460,6 +6703,7 @@ if (location.protocol === "file:") {
     showBanner("error", "RADAR could not finish loading.", errText(err) +
       ". Reload the page. If this keeps happening, re-download index.html or re-run update_radar.py.", "boot");
   }
+  if (booted) startReleaseChecks();
 })();
 </script>
 </body>

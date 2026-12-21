@@ -1,5 +1,11 @@
 # RADAR release history
 
+## v1.4.0 · December 20, 2026
+
+- RADAR checks for new app versions and updated event listings in the background. The top bar shows which changed, with a compact refresh icon on smaller screens.
+- Use Check now in Get app or Update to see the last check and request a fresh one. Refreshing is always your choice. Saved copies open the published site in a separate tab.
+- Site builds and the local updater now include a fingerprint of the schedule. A timestamp change by itself leaves the header quiet.
+
 ## v1.3.0 · December 20, 2026
 
 - In view follows the visible map across Global Map, Instructor View and Class Gaps. All restores the full filtered list, including Live Online events.

@@ -90,6 +90,10 @@ def latest_html(root: Path, url: str) -> tuple[bytes, dict]:
     page = radar._render_html(template.replace(PUBLISH_MARKER, meta), chosen)
     if radar._embedded_block(page.decode("utf-8"))[1] != chosen:
         raise ValueError("The page does not contain the validated snapshot.")
+    start = page[:4096]
+    if (radar._snapshot_marker(chosen).encode("ascii") not in start or
+            not re.search(rb'<meta name="radar-version" content="v[0-9]+\.[0-9]+\.[0-9]+"', start)):
+        raise ValueError("Keep the RADAR version and event marker in the first 4096 bytes.")
     verify_script_policy(page.decode("utf-8"))
     return page, chosen
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RADAR v1.3.0 — Real-time Atlas of Dates, Agendas & Regions (Live Updater)
+RADAR v1.4.0 — Real-time Atlas of Dates, Agendas & Regions (Live Updater)
 Independent community tool. Not affiliated with, endorsed by, or sponsored
 by the SANS Institute. Uses public SANS training listings.
 --------------------------------------------------------------
@@ -19,7 +19,7 @@ Usage:
   python3 update_radar.py              # Scrape sans.org & update JSON + HTML
   python3 update_radar.py --check      # Check the target without changing it
   python3 update_radar.py --open       # Open the actual file after success
-  python3 update_radar.py --html "radar_v1.3.0.html"
+  python3 update_radar.py --html "radar_v1.4.0.html"
   python3 update_radar.py --serve      # Start the local helper on 127.0.0.1:8765
                                             # (prints a one-time token for the Update dialog)
 """
@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import datetime
+import hashlib
 import hmac
 import html as html_lib
 import http.server
@@ -1248,7 +1249,7 @@ def geocode_city(location: str, country: str) -> tuple[float, float]:
             q = urllib.parse.urlencode({"q": qtext, "format": "json", "limit": 1})
             req = urllib.request.Request(
                 f"https://nominatim.openstreetmap.org/search?{q}",
-                headers={"User-Agent": "RADAR-updater/1.3.0 (personal event map; stdlib urllib)"},
+                headers={"User-Agent": "RADAR-updater/1.4.0 (personal event map; stdlib urllib)"},
             )
             with _open_source(req, 10, _GEOCODER_HOSTS) as resp:
                 arr = json.loads(resp.read().decode("utf-8"))
@@ -1777,9 +1778,35 @@ def _check_coverage(dataset: dict, previous: dict) -> None:
                 raise ValueError(f"Lost most previously published {label}: {url}")
 
 
+def _snapshot_marker(data: dict) -> str:
+    """Summarize displayed event content independently of the daily fetch time."""
+    stamp = datetime.datetime.fromisoformat(data["updated_iso"].replace("Z", "+00:00"))
+    if stamp.tzinfo is None:
+        raise ValueError("The snapshot needs a UTC offset.")
+    utc = stamp.astimezone(datetime.timezone.utc).isoformat(timespec="seconds")
+    # Scrape provenance flags may change even when the actual details do not.
+    events = []
+    for event in data["events"]:
+        courses = [{k: v for k, v in course.items() if k not in
+                    ("delivery_from_previous", "end_from_previous")}
+                   for course in event["courses"]]
+        events.append(dict(event, courses=courses))
+    payload = json.dumps(events, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return f'<meta name="radar-snapshot" content="{utc}|{digest}" />'
+
+
 def _render_html(content: str, dataset: dict) -> bytes:
     prefix, previous, suffix = _embedded_block(content)
     _check_coverage(dataset, previous)
+    # Saved browser copies may omit the slash on a void tag. Leave pre-1.4 HTML alone.
+    head, boundary, rest = prefix.partition("</head>")
+    if boundary and 'name="radar-snapshot"' in head:
+        head, count = re.subn(r'<meta name="radar-snapshot" content="[^"]*"\s*/?>',
+                              _snapshot_marker(dataset), head)
+        if count != 1:
+            raise ValueError("Expected exactly one RADAR snapshot marker.")
+        prefix = head + boundary + rest
     # Escape at the HTML parser boundary, including mixed-case end tags,
     # comment openers and literal data markers in scraped text.
     raw = json.dumps(dataset, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
@@ -2038,7 +2065,7 @@ def select_html(filename: str | None) -> Path:
 def main():
     global HTML_OUT
     parser = argparse.ArgumentParser(description="Update RADAR from sans.org (Python 3.8+)")
-    parser.add_argument("--version", action="version", version="RADAR v1.3.0")
+    parser.add_argument("--version", action="version", version="RADAR v1.4.0")
     parser.add_argument("--html", metavar="FILENAME", help="Choose an HTML file beside this script")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--serve", action="store_true",

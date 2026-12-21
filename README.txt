@@ -1,4 +1,4 @@
-RADAR v1.3.0
+RADAR v1.4.0
 Real-time Atlas of Dates, Agendas & Regions
 
 Open index.html in a modern browser. There is no installation step.
@@ -77,9 +77,21 @@ the list to resize the panes. Double-click either divider to reset it.
 
 Save copy creates a dated HTML snapshot without your current map view,
 filter choices or personal blackout dates. Each download is independent.
-For future RADAR software releases, use Latest online if present, or
-return to the link where you got the app. The Python script refreshes
-event data only.
+The optional Python updater refreshes the event data only.
+
+Check for updates
+-----------------
+RADAR looks for a newer app version and changes to the event listings
+when you open it, every 15 minutes while visible and when you return
+after a minute or more. To check manually, use Check now under Get app
+on the website or Update in a downloaded copy.
+
+A teal refresh control beside SANS.org indicates a new release, newer
+event data, or both. A daily run with the same listings stays quiet.
+On the website, Refresh RADAR loads the latest page and resets the view.
+In a downloaded copy or after a JSON import, Open latest opens the site
+in a new tab. Use Save copy there to keep a new snapshot. Background
+checks never replace your data or write files.
 
 Refresh event data locally (optional)
 --------------------------------------
@@ -104,7 +116,7 @@ a single recognized RADAR copy if index.html is absent. It never edits
 every dated copy at once. To choose another file, add --html and the
 quoted filename. For example, on macOS or Linux
 
-  python3 update_radar.py --html "radar_v1.3.0_2026-12-20.html" --check
+  python3 update_radar.py --html "radar_v1.4.0_2026-12-20.html" --check
 
 The Update panel also offers local helper mode and JSON import. A
 helper session updates the file shown in its terminal. An imported
@@ -136,6 +148,7 @@ your browser. RADAR does not request device location or include analytics.
 The published site loads from GitHub Pages. Both the hosted and downloaded
 versions can request the following resources when connected.
 
+  ptt-purpleteamtactics.github.io  RADAR app and event update checks
   unpkg.com                       Leaflet 1.9.4 map code and styles
   fonts.googleapis.com            Fira Sans stylesheet
   fonts.gstatic.com               Fira Sans fonts
@@ -143,6 +156,8 @@ versions can request the following resources when connected.
   images.contentstack.io          Instructor photos
   sans.org and www.sans.org       Instructor photos and linked pages
 
+The check requests the first 4 KB of /radar/index.html with a timestamp.
+It sends no search terms, event data, map coordinates, cookies or referrer.
 Providers can see your IP address and which resources you request. Tile
 and photo requests can indicate an area or person being viewed. External
 links, including SANS and GIAC, take you to the destination's own site.
