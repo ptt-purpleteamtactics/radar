@@ -7,49 +7,111 @@ on:
   schedule:
     - cron: '23 10 * * *'
 
-# Only one publisher may update the site at a time.
+# No pull request deploys. Jobs get only the permissions listed below.
+permissions: {}
+
 concurrency:
   group: radar-pages
   cancel-in-progress: false
 
-permissions:
-  contents: read
-
 jobs:
   build:
     if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.RADAR_AUTO_REFRESH == 'true')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
       contents: read
       pages: read
+    outputs:
+      zip_digest: ${{ steps.checksums.outputs.zip_digest }}
     steps:
       - name: Read the published source
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Get the site's public address
+
+      - name: Get the Pages URL
         id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
       - name: Verify the source snapshot
         run: python3 -B update_radar.py --check
+
       - name: Refresh event data only when enabled
         if: vars.RADAR_AUTO_REFRESH == 'true'
         run: python3 -B update_radar.py --html index.html
+
       - name: Prepare the site and download from one snapshot
         env:
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           test -n "$PAGES_BASE_URL"
           python3 -B build_site.py --base-url "$PAGES_BASE_URL"
-      - name: Upload the public files
-        uses: actions/upload-pages-artifact@v4
+
+      - name: Verify the release and publish SHA-256 checksums
+        id: checksums
+        shell: bash
+        working-directory: _site
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          public = {"RADAR.zip", "index.html", "radar-48.png", "apple-touch-icon.png"}
+          paths = list(Path(".").iterdir())
+          if any(p.is_symlink() or not p.is_file() for p in paths):
+              raise SystemExit("Only regular files may be published.")
+          if {p.name for p in paths} - {"SHA256SUMS.txt"} != public:
+              raise SystemExit("Unexpected or missing site files.")
+          files = {"index.html", "update_radar.py", "README.txt", "VERSION_LOG.md"}
+          with ZipFile("RADAR.zip") as archive:
+              if sorted(archive.namelist()) != sorted(files) or archive.testzip() is not None:
+                  raise SystemExit("Unexpected or damaged download.")
+              for name in files:
+                  source = Path(name) if name == "index.html" else Path("..") / name
+                  if archive.read(name) != source.read_bytes():
+                      raise SystemExit("Download differs from build: " + name)
+          PY
+          sha256sum RADAR.zip index.html radar-48.png apple-touch-icon.png > SHA256SUMS.txt
+          sha256sum --check --strict SHA256SUMS.txt
+          digest="$(awk '$2 == "RADAR.zip" {print $1}' SHA256SUMS.txt)"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          echo "zip_digest=sha256:$digest" >> "$GITHUB_OUTPUT"
+          printf 'RADAR.zip SHA-256\n\n    %s\n' "$digest" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload only the verified Pages files
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
 
-  deploy:
+  # Optional. Set the repository variable RADAR_ATTEST_ZIP to true to enable.
+  # Signing gets a digest only, with no checkout or execution of repository code.
+  attest:
     needs: build
-    runs-on: ubuntu-latest
+    if: vars.RADAR_ATTEST_ZIP == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Sign the published ZIP digest with GitHub artifact attestations
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: RADAR.zip
+          subject-digest: ${{ needs.build.outputs.zip_digest }}
+          create-storage-record: false
+
+  deploy:
+    needs: [build, attest]
+    # Only an intentionally disabled attestation may be skipped.
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' &&
+          needs.build.result == 'success' &&
+          (needs.attest.result == 'success' ||
+           (vars.RADAR_ATTEST_ZIP != 'true' && needs.attest.result == 'skipped')) }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:
       pages: write
@@ -60,4 +122,4 @@ jobs:
     steps:
       - name: Publish website and ZIP
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
