@@ -1,4 +1,4 @@
-RADAR v1.2.1
+RADAR v1.3.0
 Real-time Atlas of Dates, Agendas & Regions
 
 Open index.html in a modern browser. There is no installation step.
@@ -9,6 +9,20 @@ RADAR is an independent community project. It is not affiliated with,
 endorsed by, or sponsored by the SANS Institute. Confirm venue, dates,
 course availability and instructor assignments on the official event
 page before booking travel.
+
+Follow the map
+--------------
+In view lists events with pins in the visible map area. Pan, zoom or use
+a region shortcut to refresh the list. Overlapping venues each keep their
+own entry, and instructor stop numbers follow the whole route.
+
+Select All above the list to include every match for your filters, even
+online-only events and venues beyond the map. Select In view to follow
+the map again. If the map library is unavailable, the full filtered list
+stays accessible. Save copy includes the entire schedule in either mode.
+
+In Instructor View, choose the instructor first and use Locations below
+to narrow the schedule. The SANS.org link in the top bar opens a new tab.
 
 Search by location
 ------------------
@@ -90,7 +104,7 @@ a single recognized RADAR copy if index.html is absent. It never edits
 every dated copy at once. To choose another file, add --html and the
 quoted filename. For example, on macOS or Linux
 
-  python3 update_radar.py --html "radar_v1.2.1_2026-12-20.html" --check
+  python3 update_radar.py --html "radar_v1.3.0_2026-12-20.html" --check
 
 The Update panel also offers local helper mode and JSON import. A
 helper session updates the file shown in its terminal. An imported

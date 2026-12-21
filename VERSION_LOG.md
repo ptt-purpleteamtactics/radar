@@ -1,5 +1,11 @@
 # RADAR release history
 
+## v1.3.0 · December 20, 2026
+
+- In view follows the visible map across Global Map, Instructor View and Class Gaps. All restores the full filtered list, including Live Online events.
+- The instructor picker comes first in Instructor View, followed by Locations. Location selections continue across tabs.
+- Added a SANS.org link after Last updated. It opens in a new tab.
+
 ## v1.2.1 · December 20, 2026
 
 - Global Map now starts with Classes, Show in-person only, Locations, then Instructors.

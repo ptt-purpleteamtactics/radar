@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t9/KNb9IbuSajD15gfxagY2S0ihUEVeMgzaB0v3VQsE=' 'sha256-/K9QUulgUSUIctarU6+Lofa1DAq2qbrMbMSQE+SFsyw=' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.contentstack.io https://www.sans.org https://sans.org https://server.arcgisonline.com https://unpkg.com/leaflet@1.9.4/dist/images/; connect-src http://127.0.0.1:*; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t9/KNb9IbuSajD15gfxagY2S0ihUEVeMgzaB0v3VQsE=' 'sha256-hmS35FTGsW25O8gKXkQhrtaE1DI/xZcxpxi+FpEwJ2s=' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.contentstack.io https://www.sans.org https://sans.org https://server.arcgisonline.com https://unpkg.com/leaflet@1.9.4/dist/images/; connect-src http://127.0.0.1:*; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>RADAR — Unofficial SANS Training Explorer</title>
-<meta name="radar-version" content="v1.2.1" />
+<meta name="radar-version" content="v1.3.0" />
 <meta name="description" content="Explore public SANS training dates, courses, locations and instructors with RADAR, an independent community project." />
 <meta name="theme-color" content="#00132C" />
 <!-- RADAR_PUBLISH_META -->
@@ -1546,7 +1546,11 @@ if (location.protocol === "file:") {
     .btn-save-copy .btn-text { display: none; }
   }
   @media (min-width: 1281px) and (max-width: 1460px) {
-    .region-nav:not(.hidden) + .header-right .updated-label { display: none; }
+    .mode-btn svg { display: none; }
+    .mode-btn { padding-inline: 6px; }
+    .header-right { gap: 5px; }
+    #sansHome { padding-inline: 3px; }
+    header.app-header { gap: 6px; }
   }
   @media (max-width: 1560px) {
     .mode-btn { padding-inline: 7px; gap: 4px; font-size: 11.5px; }
@@ -1558,9 +1562,6 @@ if (location.protocol === "file:") {
     .brand-title h1 { font-size: 19px; }
   }
   @media (max-width: 1360px) { .brand-subtitle { display: none; } }
-  @media (min-width: 1281px) and (max-width: 1330px) {
-    .mode-btn svg { display: none; }
-  }
   @media (max-width: 1280px) { .region-nav { display: none; } }
   @media (max-width: 1180px) {
     .updated-label { display: none; }
@@ -1705,6 +1706,56 @@ if (location.protocol === "file:") {
   #placeHelp { margin: 0; }
   #privacyNote { margin: 0 0 12px; color: #40556B; font-size: 12px; line-height: 1.5; }
   #privacyNote summary { cursor: pointer; font-weight: 700; color: var(--sans-blue); }
+  /* Sidebar list scope */
+  .sidebar-list-header { padding: 6px 12px; gap: 6px; min-height: 40px; }
+  #listSummary { line-height: 1.25; min-width: 0; font-variant-numeric: tabular-nums; }
+  .list-scope {
+    display: inline-flex; flex: none; gap: 2px; padding: 2px;
+    border-radius: 8px; border: 1px solid #CEE0E9; background: #F0F5F9;
+  }
+  .list-scope button {
+    display: inline-flex; gap: 5px; align-items: center; justify-content: center;
+    border: 0; background: transparent; cursor: pointer; color: #34546C;
+    font: inherit; font-size: 11px; line-height: 1.1; border-radius: 6px; padding: 5px 8px;
+  }
+  .list-scope button:hover { background: #DFECF2; }
+  .list-scope [aria-pressed="true"] { background: #072F4A; color: white; }
+  .list-scope [aria-pressed="true"] svg { color: #69E3E0; }
+  #listTotal { font-variant-numeric: tabular-nums; font-size: 10.5px; }
+  .list-scope button:focus-visible, #sansHome:focus-visible { outline: 2px solid #1499AC; outline-offset: 2px; }
+  #instPickerBox .picker-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; justify-content: space-between; }
+  #instPickerBox .picker-heading .tbd-chip { padding: 3px 7px; font-size: 10.5px; }
+  #instPickerBox #locationFilter { margin-top: 1px; }
+  #instPickerBox .match-mode { color: #B7D8EB; }
+  #instPickerBox #btnClearLocations { color: #BFEAF2; }
+  #instPickerBox .match-mode button.active { background: #70EBEC; border-color: #70EBEC; color: var(--sans-navy); }
+  #instPickerBox .match-mode button:not(.active) { background: #103D5C; border-color: #638CA3; color: #F4F9FE; }
+  /* External site link, between the update stamp and Save copy. */
+  #sansHome {
+    display: inline-flex; align-items: center; gap: 4px; height: 31px; padding: 0 6px;
+    border-radius: 7px; color: #80E5E9; text-decoration: none; line-height: 1;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  #sansHome:hover { color: #fff; background: rgba(71,194,204,.16); }
+  @media (max-width: 1080px) {
+    #sansHome { padding-inline: 3px; font-size: 11.5px; }
+    .header-right { gap: 5px; }
+  }
+  @media (max-width: 459px) {
+    #sansHome { padding-inline: 2px; font-size: 11px; }
+    #sansHome svg { display: none; }
+  }
+  @media (max-width: 425px) {
+    header.app-header { gap: 4px; padding-inline: 5px; }
+    .mode-btn { padding-inline: 7px; }
+    .header-right { gap: 3px; }
+    .btn-update { padding-inline: 6px; }
+    .sidebar-toggle { width: 30px; height: 31px; }
+  }
+  @media (max-width: 375px) {
+    .radar-type { width: 49px; }
+    .mode-btn { padding-inline: 6px; }
+  }
 </style>
 </head>
 <body>
@@ -1831,6 +1882,10 @@ if (location.protocol === "file:") {
       <strong id="lblUpdated">—</strong>
       <button type="button" class="link-changes hidden" id="btnWhatChanged">What changed?</button>
     </div>
+    <a id="sansHome" href="https://www.sans.org/" target="_blank" rel="noopener noreferrer" aria-label="Visit SANS.org in a new tab" data-tip="Open SANS.org in a new tab">
+      <span>SANS.org</span>
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h5v5M14 2 7.2 8.8M6 3H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3"/></svg>
+    </a>
     <button type="button" class="btn-update btn-save-copy" id="btnSaveCopy" aria-label="Save copy">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
       <span class="btn-text">Save copy</span>
@@ -1845,18 +1900,19 @@ if (location.protocol === "file:") {
 <div class="app-body">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-filters" id="sidebarFilters">
-      <div id="placeInstructorSlot" style="display:contents"></div>
       <!-- Instructor View Picker (only shown in Instructor View mode) -->
       <div class="inst-picker-box hidden" id="instPickerBox">
-        <label for="inpInstViewSearch">Select Instructor</label>
-        <button type="button" class="tbd-chip" id="btnInstViewTbd" aria-pressed="false">TBD (Needs Instructor) <span class="chip-count">0</span></button>
+        <div class="picker-heading">
+          <label for="inpInstViewSearch">Select Instructor</label>
+          <button type="button" class="tbd-chip" id="btnInstViewTbd" aria-pressed="false">TBD (Needs Instructor) <span class="chip-count">0</span></button>
+        </div>
         <div class="inst-search-wrap">
           <input type="text" id="inpInstViewSearch" placeholder="Type an instructor name..." autocomplete="off" aria-expanded="false" aria-controls="instViewSuggest" />
           <button type="button" class="inst-clear" id="btnClearInstView" aria-label="Clear instructor">&times;</button>
         </div>
         <div class="inst-suggest hidden" id="instViewSuggest" aria-label="Matching instructors"></div>
-        <div class="guidance">All offered classes appear here, including Virtual (Live). Check "Show in-person only" to limit to in-person/hybrid. Locations, dates and blackouts carry over. Other Global Map filters are paused. Your pick stays selected while you use the other tabs.</div>
-
+        <div id="placeInstructorSlot" style="display:contents"></div>
+        <div class="guidance">Locations, dates and blackouts carry over. Select All above the list for the full schedule, including online events.</div>
         <label class="inperson-toggle" data-tip="Hides Virtual (Live) course offerings, so only confirmed in-person or hybrid classes count in class, instructor, level, and date matching. Event sizes and pin counts then use in-person classes, and events with only virtual classes are greyed. Applies to all three tabs.">
           <input type="checkbox" class="chk-inperson-only" />
           <span>Show in-person only</span>
@@ -2074,8 +2130,14 @@ if (location.protocol === "file:") {
          aria-label="Filter pane height" aria-orientation="horizontal" aria-controls="sidebarFilters eventList"
          aria-valuenow="55" title="Drag up or down to resize filters. Double-click to reset."></div>
     <div class="sidebar-list-header">
-      <span id="listSummary">Showing 0 events</span>
-      <span id="listSubHint" style="color:#94A3B8;font-weight:500;">Click any event</span>
+      <span id="listSummary" role="status" aria-live="polite" aria-atomic="true">Showing 0 events</span>
+      <div class="list-scope hidden" id="listScope" role="group" aria-label="Events to list">
+        <button type="button" id="listMap" aria-pressed="true" aria-controls="eventList" data-tip="Show only matching events with a pin in the visible map area. Pan or zoom to change the list.">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><path d="M8 1v3m0 8v3M1 8h3m8 0h3"/></svg>
+          In view
+        </button>
+        <button type="button" id="listAll" aria-pressed="false" aria-controls="eventList" data-tip="List all matches for your filters, including events outside this map area and Live Online events.">All <span id="listTotal">0</span></button>
+      </div>
     </div>
     <div class="event-list" id="eventList"></div>
     <div class="pane-divider" id="sidebarEdge" role="separator" tabindex="0"
@@ -2091,7 +2153,7 @@ if (location.protocol === "file:") {
 </div>
 
 <footer class="radar-footer" id="radarFooter">
-  <span class="radar-version" title="RADAR version">v1.2.1</span>
+  <span class="radar-version" title="RADAR version">v1.3.0</span>
   <span class="rf-text">
     <span class="rf-long">Unofficial community tool. No affiliation with or endorsement by the SANS Institute.</span>
     <span class="rf-short">Unofficial tool. No SANS affiliation or endorsement.</span>
@@ -2109,7 +2171,7 @@ if (location.protocol === "file:") {
 <div class="modal-backdrop" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateHeading">
   <div class="modal-card update-card">
     <div class="modal-head">
-      <h3 id="updateHeading"><span id="updateTitle">Update RADAR</span> <span class="radar-version">v1.2.1</span></h3>
+      <h3 id="updateHeading"><span id="updateTitle">Update RADAR</span> <span class="radar-version">v1.3.0</span></h3>
       <button class="modal-close" id="btnCloseUpdate" aria-label="Close">&times;</button>
     </div>
     <div class="modal-body update-body">
@@ -2181,7 +2243,7 @@ if (location.protocol === "file:") {
           <input type="file" id="fileJsonInput" aria-label="Import public SANS event data JSON" accept=".json,application/json" style="font-size:12px;max-width:100%;" />
           <button class="btn-secondary" id="btnSaveHtml">Save Updated Standalone HTML</button>
         </div>
-        <p id="localDownloadHelp" class="helper-note">Downloads (including <strong>Save copy</strong> in the header) are named <code>radar_v1.2.1_&lt;date&gt;.html</code> and omit filters, personal blackout dates and the current map view. Keep the copy beside the script. It prefers <code>index.html</code>. Add <code>--html "filename.html"</code> to select another copy or use <code>--check</code> to verify the selected file offline.</p>
+        <p id="localDownloadHelp" class="helper-note">Downloads (including <strong>Save copy</strong> in the header) are named <code>radar_v1.3.0_&lt;date&gt;.html</code> and omit filters, personal blackout dates and the current map view. Keep the copy beside the script. It prefers <code>index.html</code>. Add <code>--html "filename.html"</code> to select another copy or use <code>--check</code> to verify the selected file offline.</p>
       </div>
       <div class="change-summary hidden" id="changeSummary" aria-live="polite"></div>
       <div class="update-status" id="liveStatus" role="status" aria-live="polite"></div>
@@ -2549,6 +2611,7 @@ if (location.protocol === "file:") {
       stage.appendChild(note);
     }
     note.textContent = text;
+    requestListUpdate();
   }
 
   var map = L.map("map", {
@@ -2662,7 +2725,6 @@ if (location.protocol === "file:") {
   var chkGreyTbd = $("chkGreyTbd");
   var eventList = $("eventList");
   var listSummary = $("listSummary");
-  var listSubHint = $("listSubHint");
   var detailOverlay = $("detailOverlay");
   var detailSheet = $("detailSheet");
   var mapLegend = $("mapLegend");
@@ -3757,6 +3819,19 @@ if (location.protocol === "file:") {
   }
   // Bring committed venues into view, without flying the map on each keystroke.
   var previousPlaceView = null;
+  // A desktop sidebar takes layout space, but a tablet sidebar covers map pixels.
+  // Leave the legend and upper controls clear when fitting a group of venues.
+  function fitVenues(coords, maxZoom) {
+    if (!LEAFLET_OK || !coords.length) return;
+    var box = $("map").getBoundingClientRect();
+    var drawer = $("sidebar").getBoundingClientRect();
+    var left = innerWidth > 600 ? Math.max(0, drawer.right - box.left) : 0;
+    var bottom = Math.min(box.height * .37, box.bottom - mapLegend.getBoundingClientRect().top + 24);
+    map.fitBounds(L.latLngBounds(coords), {
+      paddingTopLeft:[left + 36, Math.min(94, box.height * .21)],
+      paddingBottomRight:[36, Math.max(32, bottom)], maxZoom:maxZoom, animate:false
+    });
+  }
   function fitSelectedVenues() {
     if (!LEAFLET_OK || !placePills.length) return;
     var coords = Object.keys(markerCache).map(function(k) {
@@ -3768,14 +3843,8 @@ if (location.protocol === "file:") {
       previousPlaceView = {center:map.getCenter(), zoom:map.getZoom(), button:active};
     }
     document.querySelectorAll(".region-btn.active").forEach(function(b) { b.classList.remove("active"); });
-    // On tablets the sidebar overlays the left of the map. On phones the
-    // full map becomes visible once the user closes the filter drawer.
-    var box = $("map").getBoundingClientRect();
-    var drawer = $("sidebar").getBoundingClientRect();
-    var covered = innerWidth > 600 ? Math.max(0, drawer.right - box.left) : 0;
-    map.fitBounds(L.latLngBounds(coords), {
-      paddingTopLeft:[covered + 32, 52], paddingBottomRight:[32, 52], maxZoom:9, animate:false
-    });
+    fitVenues(coords, 9);
+    updateVisibleList();
   }
   function restorePlaceView() {
     if (!previousPlaceView) return;
@@ -4233,6 +4302,128 @@ if (location.protocol === "file:") {
     }
   }
 
+  // Keep the full filtered set on Leaflet. Only the sidebar uses this projection.
+  // Each row uses its venue's original coordinates, even while a group fans out.
+  var listSource = null, followMap = LEAFLET_OK, listFrame = 0, dragTimer = 0;
+  var listScope = $("listScope"), listMap = $("listMap"), listAll = $("listAll");
+
+  function venueInView() {
+    if (!followMap) return function() { return true; };
+    var box = $("map").getBoundingClientRect();
+    // A phone drawer temporarily hides the map. Use the area seen with it closed.
+    var left = innerWidth <= 600 ? box.left : Math.max(box.left, $("sidebar").getBoundingClientRect().right);
+    var covered = [];
+    document.querySelectorAll(".map-stage .leaflet-control, #mapLegend, #btnResetWorld, .map-note").forEach(function(el) {
+      var area = el.getBoundingClientRect();
+      if (area.width && area.height) covered.push(area);
+    });
+    return function(ev) {
+      if (!hasMapPin(ev)) return false;
+      var p = map.latLngToContainerPoint([ev.lat, ev.lng]);
+      var x = box.left + p.x, y = box.top + p.y;
+      return x >= left && x < box.right && y >= box.top && y < box.bottom &&
+        !covered.some(function(rect) {
+          return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
+        });
+    };
+  }
+
+  function pluralCount(n, word) {
+    return n + " " + word + (n === 1 ? "" : "s");
+  }
+  function showListMessage(title, message) {
+    listSource = null;
+    listScope.classList.add("hidden");
+    $("kpiActive").textContent = $("kpiGreyed").textContent = "0";
+    listSummary.textContent = title;
+    eventList.innerHTML = emptyListHtml(message);
+  }
+  function bindEventList(rows, empty, options) {
+    listSource = {rows:rows, empty:empty, options:options || {}, key:null};
+    $("listTotal").textContent = rows.length;
+    listScope.classList.toggle("hidden", !LEAFLET_OK);
+    updateVisibleList();
+  }
+  function updateVisibleList() {
+    var src = listSource;
+    if (!src) return;
+    var matches = venueInView(), opt = src.options;
+    var rows = src.rows.filter(function(row) { return matches(row.ev); });
+    // Gap counts also cover running events when their pins are turned off.
+    var extra = (opt.extra || []).filter(matches);
+    var key = JSON.stringify([followMap, rows.map(function(r) { return r.ev.id; }),
+      extra.map(function(ev) { return ev.id; })]);
+    if (src.key === key) return;
+    if (src.key !== null) eventList.scrollTop = 0;
+    src.key = key;
+    listMap.setAttribute("aria-pressed", String(followMap));
+    listAll.setAttribute("aria-pressed", String(!followMap));
+    var greyed = 0, online = 0, running = 0;
+    rows.forEach(function(r) {
+      if (r.grey) greyed++;
+      if (r.running) running++;
+      if (isVirtualEvent(r.ev)) online++;
+    });
+    $("kpiActive").textContent = rows.length - greyed;
+    $("kpiGreyed").textContent = greyed;
+    var label = opt.code ? pluralCount(rows.length - running, "gap") + (running ? " · " + running + " running" : "") :
+      pluralCount(rows.length, viewMode === "instructor" ? "stop" : "event") +
+      (online ? " · " + online + " online" : greyed ? " · " + greyed + " greyed" : "");
+    listSummary.textContent = label;
+    if (opt.summary) opt.summary(rows, matches);
+    if (!rows.length) {
+      var msg = src.empty;
+      if (src.rows.length && followMap) {
+        msg = src.rows.some(function(r) { return hasMapPin(r.ev); }) ?
+          "No matching pins in view. Move the map, zoom out or select All to see every match." :
+          "These events are online only. Select All to see them.";
+      }
+      eventList.innerHTML = emptyListHtml(msg);
+      return;
+    }
+    var firstRunning = rows.length - running;
+    eventList.innerHTML = rows.map(function(row, i) {
+      var heading = i === firstRunning ? '<div class="gap-list-sep">Where ' + esc(opt.code) +
+        ' IS running (' + running + ')</div>' : "";
+      return heading + row.html;
+    }).join("");
+  }
+
+  function requestListUpdate() {
+    if (!followMap || !listSource || listFrame) return;
+    listFrame = requestAnimationFrame(function() {
+      listFrame = 0;
+      updateVisibleList();
+    });
+  }
+  function chooseListScope(inView) {
+    if (!LEAFLET_OK || followMap === inView) return;
+    followMap = inView;
+    updateVisibleList();
+    radarPing();
+  }
+  listMap.addEventListener("click", function() { chooseListScope(true); });
+  listAll.addEventListener("click", function() { chooseListScope(false); });
+  if (LEAFLET_OK) {
+    // Preview a long drag at a limited rate and finish on Leaflet's final position.
+    map.on("drag", function() {
+      if (!followMap || dragTimer) return;
+      dragTimer = setTimeout(function() { dragTimer = 0; requestListUpdate(); }, 120);
+    });
+    map.on("moveend zoomend resize", function() {
+      clearTimeout(dragTimer);
+      dragTimer = 0;
+      requestListUpdate();
+    });
+    window.addEventListener("resize", requestListUpdate);
+    $("sidebar").addEventListener("transitionend", function(e) {
+      if (e.target !== this || e.propertyName !== "margin-left") return;
+      // The transition can end after the fallback timer on a busy device.
+      map.invalidateSize({animate:false});
+      if (followMap) updateVisibleList();
+    });
+  }
+
   function renderGlobalMode() {
     var f = filters();
     renderLegend();
@@ -4240,8 +4431,6 @@ if (location.protocol === "file:") {
     beginMarkers();
     if (!instSuggest.classList.contains("hidden")) renderSuggestList(inpInstructor, instSuggest);
 
-    var activeCount = 0;
-    var greyedCount = 0;
     var listItems = [];
 
     for (var i = 0; i < EVENTS.length; i++) {
@@ -4249,9 +4438,6 @@ if (location.protocol === "file:") {
       if (f.inPersonOnly && isVirtualEvent(ev)) continue;
       var state = evaluateEventGlobal(ev, f);
       if (!state.visible) continue;
-
-      if (state.isGreyed) greyedCount++;
-      else activeCount++;
 
       var v = eventView(ev);
       var zOff = state.isGreyed ? -500 : (v.tier === "Flagship" ? 600 : v.tier === "Large" ? 400 : 200);
@@ -4266,25 +4452,15 @@ if (location.protocol === "file:") {
     }
     endMarkers();
 
-    $("kpiActive").textContent = activeCount;
-    $("kpiGreyed").textContent = greyedCount;
-    var nActiveFilters = [f.places.length, f.terms.length, f.instructors.length, f.level, f.brand, f.type,
-      f.netwars, f.special, f.community, f.greyTbd, f.inPersonOnly, activePreset !== "all"].filter(Boolean).length +
-      blackouts.length + (f.regions.length < 3 ? 1 : 0);
-    var liveCount = listItems.filter(function(it) { return isVirtualEvent(it.ev); }).length;
-    listSummary.textContent = activeCount + " active · " + greyedCount + " greyed out" +
-      (liveCount ? " · " + liveCount + " Live Online" : "") +
-      (nActiveFilters ? " · " + nActiveFilters + " filter" + (nActiveFilters === 1 ? "" : "s") : "");
-    listSubHint.textContent = "Click any event";
-
     listItems.sort(function(a, b) {
       if (a.state.isGreyed !== b.state.isGreyed) return a.state.isGreyed ? 1 : -1;
       return a.ev.start.localeCompare(b.ev.start);
     });
 
-    var html = listItems.map(function(item) {
+    listItems.forEach(function(item) {
       var ev = item.ev, state = item.state, v = item.v;
-      return '<div class="ev-item tier-' + esc(v.tier) + (state.isGreyed ? ' is-greyed' : '') + '" data-ev-id="' + esc(ev.id) + '">' +
+      item.grey = state.isGreyed;
+      item.html = '<div class="ev-item tier-' + esc(v.tier) + (state.isGreyed ? ' is-greyed' : '') + '" data-ev-id="' + esc(ev.id) + '">' +
         '<div class="ev-item-top"><div class="ev-item-name">' + esc(ev.name) + '</div>' + countChipHtml(v) + '</div>' +
         '<div class="ev-item-meta"><span>' + esc(ev.dates) + ' &middot; ' + esc(ev.location) + '</span>' +
         (isVirtualEvent(ev) ? '' : '<span>' + esc(ev.venue) + ' (' + esc(ev.brand_group) + ')</span>') + '</div>' +
@@ -4299,8 +4475,8 @@ if (location.protocol === "file:") {
         deliverySummary(ev) + courseInstructorHtml(ev, f) +
         (state.isGreyed ? '<span class="greyed-tag">' + esc(state.greyReasons[0]) + '</span>' : '') +
         '</div>';
-    }).join("");
-    eventList.innerHTML = html || emptyListHtml(EVENTS.length ?
+    });
+    bindEventList(listItems, EVENTS.length ?
       (f.places.length > 1 && f.placeMode === "all" ? "No events match all filters. For separate destinations, set Locations to Any." :
        f.places.length ? "No events match these filters. Check the location or clear it to include online events." :
        "No events match the current filters.") :
@@ -4695,12 +4871,8 @@ if (location.protocol === "file:") {
     if (!code) {
       endMarkers();
       summary.innerHTML = gapProblemHtml(typed, res);
-      $("kpiActive").textContent = "0";
-      $("kpiGreyed").textContent = "0";
-      listSummary.textContent = res.unknownCode ? res.unknownCode + " isn’t in this dataset" : "No class selected";
-      listSubHint.textContent = "";
-      eventList.innerHTML = emptyListHtml(typed.trim() ? "Pick one of the suggested classes, or check the code." :
-        "Pick a class to see where it is NOT running.");
+      showListMessage(res.unknownCode ? res.unknownCode + " isn’t in this dataset" : "No class selected",
+        typed.trim() ? "Pick one of the suggested classes, or check the code." : "Pick a class to see where it is NOT running.");
       return;
     }
 
@@ -4725,32 +4897,33 @@ if (location.protocol === "file:") {
     var gapsF = gaps.filter(passes);
     var runningF = running.filter(passes), unknownF = unknown.filter(passes);
 
-    var sizeCounts = { Flagship: 0, Large: 0, Medium: 0, Small: 0, Virtual: 0, TBD: 0 };
-    gapsF.forEach(function(ev) { sizeCounts[gapSizeBucket(ev)]++; });
-    summary.innerHTML =
-      '<div class="gap-summary">' +
-      '<h3>' + esc(code) + ' &middot; where it is NOT running' + whereWord + '</h3>' +
-      '<div class="gap-counts">' +
-      '<div class="gap-count gap"><div class="v">' + gapsF.length + '</div><div class="l">Not running at ' + gapsF.length + ' event' + (gapsF.length === 1 ? '' : 's') + '</div></div>' +
-      '<div class="gap-count run"><div class="v">' + runningF.length + '</div><div class="l">Running at ' + runningF.length + ' event' + (runningF.length === 1 ? '' : 's') + '</div></div>' +
-      '</div>' +
-      '<div class="gap-sizes">' +
-      '<span class="gap-size-chip">Flagship (20+): ' + sizeCounts.Flagship + '</span>' +
-      '<span class="gap-size-chip">Large (10–19): ' + sizeCounts.Large + '</span>' +
-      '<span class="gap-size-chip">Medium (4–9): ' + sizeCounts.Medium + '</span>' +
-      '<span class="gap-size-chip">Small (1–3): ' + sizeCounts.Small + '</span>' +
-      (sizeCounts.Virtual ? '<span class="gap-size-chip">Virtual only: ' + sizeCounts.Virtual + '</span>' : '') +
-      (unknownF.length ? '<span class="gap-size-chip" data-tip="' +
-        esc(unknownF.map(function(ev) { return ev.name; }).join(", ")) + '">Lineup unknown · ' +
-        unknownF.length + ' excluded</span>' : '') +
-      '</div>' +
-      (inPersonOnly ? '<p class="guidance" style="margin-top:6px;">Sizes count in-person and hybrid classes only.</p>' : '') +
-      '</div>';
+    function gapCounts(rows, inside) {
+      var localGaps = gapsF.filter(inside), localRuns = runningF.filter(inside), localUnknown = unknownF.filter(inside);
+      var sizeCounts = { Flagship: 0, Large: 0, Medium: 0, Small: 0, Virtual: 0, TBD: 0 };
+      localGaps.forEach(function(ev) { sizeCounts[gapSizeBucket(ev)]++; });
+      summary.innerHTML =
+        '<div class="gap-summary">' +
+        '<h3>' + esc(code) + ' &middot; where it is NOT running' + whereWord + '</h3>' +
+        '<div class="gap-counts">' +
+        '<div class="gap-count gap"><div class="v">' + localGaps.length + '</div><div class="l">Not running at ' + localGaps.length + ' event' + (localGaps.length === 1 ? '' : 's') + '</div></div>' +
+        '<div class="gap-count run"><div class="v">' + localRuns.length + '</div><div class="l">Running at ' + localRuns.length + ' event' + (localRuns.length === 1 ? '' : 's') + '</div></div>' +
+        '</div>' +
+        '<div class="gap-sizes">' +
+        '<span class="gap-size-chip">Flagship (20+): ' + sizeCounts.Flagship + '</span>' +
+        '<span class="gap-size-chip">Large (10–19): ' + sizeCounts.Large + '</span>' +
+        '<span class="gap-size-chip">Medium (4–9): ' + sizeCounts.Medium + '</span>' +
+        '<span class="gap-size-chip">Small (1–3): ' + sizeCounts.Small + '</span>' +
+        (sizeCounts.Virtual ? '<span class="gap-size-chip">Virtual only: ' + sizeCounts.Virtual + '</span>' : '') +
+        (localUnknown.length ? '<span class="gap-size-chip" data-tip="' +
+          esc(localUnknown.map(function(ev) { return ev.name; }).join(", ")) + '">Lineup unknown · ' +
+          localUnknown.length + ' excluded</span>' : '') +
+        '</div>' +
+        (inPersonOnly ? '<p class="guidance" style="margin-top:6px;">Sizes count in-person and hybrid classes only.</p>' : '') +
+        '</div>';
+    }
 
-    var activeCount = 0, greyedCount = 0;
     function addPin(ev, isRunning) {
       var ds = evaluateDateState(ev, null, null, f);
-      if (!isRunning) { if (ds.isGreyed) greyedCount++; else activeCount++; }
       var tip =
         '<div class="tip-title">' + esc(ev.name) + '</div>' +
         '<div class="tip-sub">' + esc(ev.dates) + ' &middot; ' + esc(ev.location) + '</div>' +
@@ -4794,13 +4967,14 @@ if (location.protocol === "file:") {
         '</div>';
     }
 
-    $("kpiActive").textContent = activeCount;
-    $("kpiGreyed").textContent = greyedCount;
-    listSummary.textContent = code + " not running" + whereWord + " at " + gapsF.length + " event" + (gapsF.length === 1 ? "" : "s");
-    listSubHint.textContent = gapSort === "size" ? "Largest first" : "By date";
-
-    eventList.innerHTML = (gapItems.map(card).join("") || emptyListHtml("No gap events match the current filters.")) +
-      (runItems.length ? '<div class="gap-list-sep">Where ' + esc(code) + ' IS running (' + runItems.length + ')</div>' + runItems.map(card).join("") : "");
+    var rows = gapItems.concat(runItems);
+    rows.forEach(function(row) {
+      row.html = card(row);
+      row.grey = row.ds.isGreyed;
+    });
+    bindEventList(rows, "No gap events match the current filters.", {
+      code:code, summary:gapCounts, extra:unknownF.concat(gapShowRunning ? [] : runningF)
+    });
   }
 
   function renderInstructorMode(fitReq) {
@@ -4837,28 +5011,29 @@ if (location.protocol === "file:") {
       else msg = "Choose one of " + Object.keys(INSTRUCTOR_INDEX).length + " instructors, or pick TBD (Needs Instructor).";
       profileArea.className = "inst-hint";
       profileArea.textContent = msg;
-      $("kpiActive").textContent = "0";
-      $("kpiGreyed").textContent = "0";
-      listSummary.textContent = base || tbdMode ? "No matching classes" : "No instructor selected";
-      listSubHint.textContent = "";
-      eventList.innerHTML = emptyListHtml(base || tbdMode ? msg : "Select an instructor above to see their full chronological schedule.");
+      showListMessage(base || tbdMode ? "No matching classes" : "No instructor selected",
+        base || tbdMode ? msg : "Select an instructor above to see their schedule.");
       lastFitPinned = pinned;
       return;
     }
     currentInstRecord = rec;
 
-    var totalCourses = 0;
-    var citySet = Object.create(null);
-    for (var s = 0; s < rec.stops.length; s++) {
-      totalCourses += rec.stops[s].courses.length;
-      if (!isVirtualEvent(rec.stops[s].ev)) citySet[rec.stops[s].ev.location] = true;
-    }
     function statsRow(unit) {
       return '<div class="inst-stats-row">' +
-        '<div class="inst-stat"><div class="val">' + rec.stops.length + '</div><div class="lbl">Events</div></div>' +
-        '<div class="inst-stat"><div class="val">' + totalCourses + '</div><div class="lbl">' + unit + '</div></div>' +
-        '<div class="inst-stat"><div class="val">' + Object.keys(citySet).length + '</div><div class="lbl">Cities</div></div>' +
+        '<div class="inst-stat"><div class="val" id="instEvents">0</div><div class="lbl">Events</div></div>' +
+        '<div class="inst-stat"><div class="val" id="instCourses">0</div><div class="lbl">' + unit + '</div></div>' +
+        '<div class="inst-stat"><div class="val" id="instCities">0</div><div class="lbl">Cities</div></div>' +
         '</div>';
+    }
+    function scheduleCounts(rows) {
+      var cities = new Set(), total = 0;
+      rows.forEach(function(row) {
+        if (!isVirtualEvent(row.ev)) cities.add(row.ev.location);
+        total += row.classes;
+      });
+      $("instEvents").textContent = rows.length;
+      $("instCourses").textContent = total;
+      $("instCities").textContent = cities.size;
     }
     profileArea.className = "";
     if (tbdMode) {
@@ -4881,19 +5056,13 @@ if (location.protocol === "file:") {
         statsRow("Courses");
     }
 
-    var activeCount = 0;
-    var greyedCount = 0;
-    var coords = [];
-    var stopCardsHtml = [];
+    var coords = [], stops = [];
 
     for (var idx = 0; idx < rec.stops.length; idx++) {
       var stop = rec.stops[idx];
       var ev = stop.ev;
       var ds = evaluateDateState(ev, stop.courses, null, f);
       var num = idx + 1;
-
-      if (ds.isGreyed) greyedCount++;
-      else activeCount++;
 
       if (hasMapPin(ev)) coords.push([ev.lat, ev.lng]);
 
@@ -4916,7 +5085,7 @@ if (location.protocol === "file:") {
           '</div>';
       }).join("");
 
-      stopCardsHtml.push(
+      stops.push({ ev:ev, grey:ds.isGreyed, classes:stop.courses.length, html:
         '<div class="stop-card' + (ds.isGreyed ? ' is-greyed' : '') + '" data-ev-id="' + esc(ev.id) + '">' +
         '<div class="stop-num">' + num + '</div>' +
         '<div class="stop-body">' +
@@ -4926,7 +5095,7 @@ if (location.protocol === "file:") {
         '<div class="stop-courses">' + coursesHtml + '</div>' +
         (ds.isGreyed ? '<span class="greyed-tag">' + esc(ds.greyReasons[0]) + '</span>' : '') +
         '</div></div>'
-      );
+      });
     }
     endMarkers();
 
@@ -4942,22 +5111,9 @@ if (location.protocol === "file:") {
     // Re-fit only when the pinned instructor changes or the user asks, not on every keystroke.
     var shouldFit = fitReq === "force" || (!!fitReq && pinned !== lastFitPinned);
     lastFitPinned = pinned;
-    if (shouldFit && coords.length > 0) {
-      if (coords.length === 1) {
-        map.flyTo(coords[0], 6, { duration: 0.7 });
-      } else {
-        map.fitBounds(L.latLngBounds(coords), { padding: [80, 80], maxZoom: 6 });
-      }
-    }
+    if (shouldFit) fitVenues(coords, 6);
 
-    $("kpiActive").textContent = activeCount;
-    $("kpiGreyed").textContent = greyedCount;
-    listSummary.textContent = tbdMode ?
-      "Classes Needing an Instructor (" + totalCourses + " at " + rec.stops.length + " events)" :
-      "Chronological Schedule (" + rec.stops.length + " stops)";
-    listSubHint.textContent = "Earliest → Latest";
-
-    eventList.innerHTML = stopCardsHtml.join("");
+    bindEventList(stops, "No matching stops.", {summary:scheduleCounts});
   }
 
   // ---------------- Rendering: one filter snapshot per render, text and slider input debounced ----------------
@@ -5294,6 +5450,7 @@ if (location.protocol === "file:") {
         if (!frame) frame = requestAnimationFrame(function() {
           frame = 0;
           map.invalidateSize({ animate: false, debounceMoveend: true });
+          if (followMap) updateVisibleList();
         });
       }
       handle.setAttribute("aria-valuemin", range[0]);
@@ -5364,7 +5521,7 @@ if (location.protocol === "file:") {
     $("sidebar").classList.toggle("collapsed", !open);
     $("sidebar").toggleAttribute("inert", !open);
     $("btnToggleSidebar").setAttribute("aria-expanded", String(open));
-    setTimeout(function() { map.invalidateSize(); }, 240);
+    setTimeout(function() { map.invalidateSize(); requestListUpdate(); }, 240);
   }
   if (innerWidth <= 600 && LEAFLET_OK) setSidebarOpen(false);
   $("btnToggleSidebar").addEventListener("click", function() {
@@ -6251,7 +6408,7 @@ if (location.protocol === "file:") {
     var d = new Date(DATA && DATA.updated_iso ? DATA.updated_iso : NaN);
     if (isNaN(d.getTime())) d = new Date();
     function pad(n) { return (n < 10 ? "0" : "") + n; }
-    return "radar_v1.2.1_" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".html";
+    return "radar_v1.3.0_" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".html";
   }
 
   function downloadStandalone() {
