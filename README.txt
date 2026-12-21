@@ -1,4 +1,4 @@
-RADAR v1.0.2
+RADAR v1.1.0
 Real-time Atlas of Dates, Agendas & Regions
 
 Open index.html in a modern browser. There is no installation step.
@@ -22,6 +22,19 @@ A course and a named instructor can match different sessions at the
 same event. To find open assignments for a particular class, select
 that class and TBD (Needs Instructor). Class Gaps lists events with
 unpublished lineups separately from known gaps.
+
+Course cards
+------------
+Open an event to see the focus tags by course code. Search the event for
+a tag such as DFIR, an acronym such as GSEC or an instructor name.
+Select a credential to open its official page in a new tab. SEC537 lists
+two exam options. SSAP is a SANS credential. A missing credential means
+none was listed. It does not rule out other training or exam options.
+
+Focus tags follow the SANS catalog, with its OSINT pathway added for
+SEC497 and SEC587. The publisher can customize the displayed tags.
+An AI tag can indicate an AI-focused course or one that teaches AI skills.
+Hover over it for the distinction when available.
 
 Explore and save
 ----------------
@@ -58,7 +71,7 @@ a single recognized RADAR copy if index.html is absent. It never edits
 every dated copy at once. To choose another file, add --html and the
 quoted filename. For example, on macOS or Linux
 
-  python3 update_radar.py --html "radar_v1.0.2_2026-12-20.html" --check
+  python3 update_radar.py --html "radar_v1.1.0_2026-12-20.html" --check
 
 The Update panel also offers local helper mode and JSON import. A
 helper session updates the file shown in its terminal. An imported

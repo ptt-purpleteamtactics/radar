@@ -1,5 +1,14 @@
 # RADAR release history
 
+## v1.1.0 · December 20, 2026
+
+- Event cards and instructor schedules show compact SANS focus tags and linked credentials with acronyms.
+- Event search includes focus labels and credential acronyms. The event total counts distinct certification options.
+- Adds the RADAR favicon for tabs, bookmarks and local copies, plus an Apple touch icon.
+- Site builds can include per-course selections from an optional focus-overrides.json. Daily updates keep the selected labels.
+
+Sources for focus tags and credentials include the [SANS course catalog](https://www.sans.org/cyber-security-courses), [SANS focus areas and symbols](https://www.sans.org/cybersecurity-focus-areas), [OSINT pathway](https://www.sans.org/cybersecurity-focus-areas/osint), [GIAC directory](https://www.giac.org/certifications/) and [SSAP](https://www.sans.org/cyber-security-certifications/sans-security-awareness-professional-credential).
+
 ## v1.0.2 · December 20, 2026
 
 - Combines the public RADAR identity from v1.0.1 with the filter, schedule and updater fixes from v18.1.

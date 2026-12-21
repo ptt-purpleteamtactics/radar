@@ -16,6 +16,27 @@ import update_radar as radar
 
 ROOT = Path(__file__).resolve().parent
 PUBLISH_MARKER = "<!-- RADAR_PUBLISH_META -->"
+OVERRIDE_MARKER = "var FOCUS_OVERRIDES = {};"
+FOCUS_LABELS = {"AI", "Cloud", "Defense", "DFIR", "ICS", "Leadership", "Offense", "OSINT"}
+
+
+def apply_focus_choices(template: str, root: Path) -> str:
+    """Apply optional owner choices to both outputs. No data file runs as code."""
+    path = root / "focus-overrides.json"
+    if not path.exists():
+        return template
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 65536:
+        raise ValueError("Use a regular focus-overrides.json under 64 KB.")
+    choices = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(choices, dict) or template.count(OVERRIDE_MARKER) != 1:
+        raise ValueError("Check the focus selection file and the source index.html.")
+    for code, tags in choices.items():
+        if not (re.fullmatch(r"[A-Z]{2,8}[0-9]{3,4}[A-Z]?", code) and
+                isinstance(tags, list) and tags and
+                all(isinstance(tag, str) and tag in FOCUS_LABELS for tag in tags) and
+                len(set(tags)) == len(tags)):
+            raise ValueError(f"Check the course code and focus labels for {code!r}.")
+    return template.replace(OVERRIDE_MARKER, "var FOCUS_OVERRIDES = " + json.dumps(choices, sort_keys=True) + ";")
 
 
 def timestamp(data: dict) -> datetime.datetime:
@@ -49,6 +70,7 @@ def latest_html(root: Path, url: str) -> tuple[bytes, dict]:
             raise ValueError("Use a public HTTPS site URL without credentials, a query or a fragment.")
         home = html.escape(url.rstrip("/") + "/", quote=True)
         meta += f'\n<meta name="radar-home" content="{home}" />'
+    template = apply_focus_choices(template, root)
     page = radar._render_html(template.replace(PUBLISH_MARKER, meta), chosen)
     if radar._embedded_block(page.decode("utf-8"))[1] != chosen:
         raise ValueError("The page does not contain the validated snapshot.")
@@ -79,11 +101,16 @@ def build(root: Path, url: str = "") -> None:
         raise ValueError("Use a normal _site directory.")
     dest.mkdir(exist_ok=True)
     outputs = {"index.html": page, "RADAR.zip": buf.getvalue()}
+    for name in ("radar-48.png", "apple-touch-icon.png"):
+        icon = root / name
+        if icon.is_symlink() or not icon.is_file():
+            raise ValueError(f"Missing icon {name}. Upload both PNGs beside build_site.py.")
+        outputs[name] = icon.read_bytes()
     if any(p.name not in outputs or p.is_symlink() or not p.is_file() for p in dest.iterdir()):
         raise ValueError("Unexpected files in _site. Move them out before publishing.")
     for name, payload in outputs.items():
         (dest / name).write_bytes(payload)
-    print("Prepared _site/index.html and _site/RADAR.zip")
+    print("Prepared _site/ with " + ", ".join(outputs))
     print(f"{version[1].decode()} · {data['updated_iso']} · "
           f"{len(data['events'])} events · {data['stats']['total_offerings']} offerings")
 

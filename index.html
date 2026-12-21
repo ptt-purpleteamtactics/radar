@@ -4,10 +4,20 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>RADAR — Unofficial SANS Training Explorer</title>
-<meta name="radar-version" content="v1.0.2" />
+<meta name="radar-version" content="v1.1.0" />
 <meta name="description" content="Explore public SANS training dates, courses, locations and instructors with RADAR, an independent community project." />
 <meta name="theme-color" content="#00132C" />
 <!-- RADAR_PUBLISH_META -->
+<link id="radar-favicon" rel="icon" type="image/png" sizes="48x48" href="./radar-48.png" />
+<link id="radar-touch" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<script>
+if (location.protocol === "file:") {
+  const icon = document.getElementById("radar-favicon");
+  if (!icon.href.startsWith("data:")) icon.href = "data:image/png;base64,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";
+  const touch = document.getElementById("radar-touch");
+  if (touch) touch.remove();
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1631,9 +1641,74 @@
     :root { --footer-h: 49px; }
     .radar-footer .radar-version { font-size: 9px; }
   }
+
+  /* Course identity uses the glyphs and light-card colors on the SANS focus area page. */
+  .cc-top, .stop-course-top { flex-wrap: wrap; align-items: center; gap: 5px 6px; }
+  .cc-top { margin-bottom: 8px; }
+  .cc-top .cc-code, .cc-top .ctf-badge { margin: 0; }
+  .cc-top .lvl-badge, .stop-course-top .lvl-badge { margin-left: auto; }
+  .focus-tags { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; max-width: 100%; }
+  .focus-tag {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 4px;
+    border: 1px solid var(--fa-line); background: var(--fa-bg); color: var(--sans-navy);
+    border-radius: 6px; font-size: 11px; line-height: 16px; white-space: nowrap; font-weight: 700;
+  }
+  .focus-tag svg { flex: 0 0 auto; width: 16px; height: 16px; color: var(--fa-ink); }
+  .focus-related { --fa-line:#b6c6d6; --fa-bg:#fff; --fa-ink:#00132c; }
+  .focus-fingerprint { --fa-line:#40474f7a; --fa-bg:#40474f29; --fa-ink:#40474f; }
+  .focus-ranking { --fa-line:#529943a8; --fa-bg:#52994329; --fa-ink:#366c2b; }
+  .focus-binoculars, .focus-training, .focus-new { --fa-line:#0e55a478; --fa-bg:#0e55a429; --fa-ink:#0e55a4; }
+  .focus-crosshair { --fa-line:#b4272575; --fa-bg:#b4272529; --fa-ink:#b42725; }
+  .focus-cloud-security { --fa-line:#f58221c9; --fa-bg:#f5822129; --fa-ink:#9e4600; }
+  .focus-cpu { --fa-line:#1791bab0; --fa-bg:#1791ba29; --fa-ink:#076186; }
+  .stop-course-row .focus-tag { font-size: 10.5px; line-height: 14px; padding: 1px 6px 1px 3px; }
+  .stop-course-row .focus-tag svg { width: 14px; height: 14px; }
+  .stop-course-row .focus-tags { margin: 2px 0; }
+  .course-card, .cc-tags, .cc-instructors, .inst-chip, .inst-info, .detail-course-controls { min-width: 0; }
+  .cc-title, .inst-info, .stop-course-row, .credential-text { overflow-wrap: anywhere; }
+  .credential { display:inline-flex; max-width:100%; align-items:center; gap:5px; line-height:1.4; }
+  .credential-text { min-width: 0; }
+  .credential-text b { white-space: nowrap; font-weight: 800; }
+  a.credential { text-decoration: none; }
+  a.credential:hover, a.credential:focus-visible { color:#063d5a; }
+  a.credential:hover .credential-text, a.credential:focus-visible .credential-text { text-decoration: underline; text-underline-offset: 2px; }
+  a.credential:focus-visible { outline: 2px solid var(--sans-blue); outline-offset: 2px; }
+  a.credential svg { flex-shrink:0; }
+  .cert-options { display:flex; align-items:flex-start; flex-direction:column; gap:4px; max-width:100%; }
+  .cert-options > small { font-size:10.5px; color:#52637a; font-weight:700; }
+  .stop-course-cert { align-self:flex-start; }
+  .detail-course-controls input { max-width:100%; }
+  @media (max-width: 620px) {
+    .detail-overlay { padding: 8px; }
+    .detail-hero, .detail-body { padding: 14px; }
+    .detail-hero h2 { font-size: 21px; }
+    .detail-hero-top { flex-wrap: wrap; gap: 8px; }
+    .detail-meta-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+    .meta-box { min-width:0; overflow-wrap:anywhere; }
+    .detail-course-controls { width: 100%; }
+    #detailCourseSearch { order:-1; flex:1 0 100%; width:100%; }
+    #detailLevelFilter { flex:1; min-width:110px; }
+    .course-grid { grid-template-columns: minmax(0, 1fr); }
+    .course-card { padding:12px; gap:9px; }
+    .cc-top { gap:5px; }
+    .cc-top .focus-tags { order:3; flex-basis:100%; }
+  }
+
 </style>
 </head>
 <body>
+<!-- SANS cybersecurity focus area symbols, embedded for local copies. -->
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="radar-fa-related" viewBox="0 0 32 32"><path fill="currentColor" d="M24.31 18.759c-.815 0-1.607.27-2.251.77l-2.665-2.076c.201-.46.305-.959.304-1.462 0-.085 0-.17-.009-.255l1.526-.508a3.69 3.69 0 1 0-.585-1.75l-1.525.51a3.69 3.69 0 0 0-3.704-1.636l-.789-1.78a3.69 3.69 0 1 0-1.685.757l.788 1.775a3.68 3.68 0 0 0-.988 4.57l-2.964 2.634a3.697 3.697 0 1 0 1.226 1.384l2.964-2.634a3.68 3.68 0 0 0 4.308-.143l2.664 2.076c-.2.46-.304.956-.304 1.457a3.69 3.69 0 1 0 3.69-3.69m0-7.38a1.845 1.845 0 1 1 0 3.69 1.845 1.845 0 0 1 0-3.69M10.474 7.69a1.845 1.845 0 1 1 3.69 0 1.845 1.845 0 0 1-3.69 0M7.707 25.216a1.845 1.845 0 1 1 0-3.69 1.845 1.845 0 0 1 0 3.69m6.457-9.224a1.845 1.845 0 1 1 3.69 0 1.845 1.845 0 0 1-3.69 0m10.146 8.302a1.845 1.845 0 1 1 0-3.69 1.845 1.845 0 0 1 0 3.69"></path></symbol>
+  <symbol id="radar-fa-fingerprint" viewBox="0 0 32 32"><path fill="currentColor" d="M9 16a16.8 16.8 0 0 1-1.77 7.559 1 1 0 1 1-1.79-.89A14.85 14.85 0 0 0 7 16a8.97 8.97 0 0 1 3.375-7.025 1 1 0 1 1 1.25 1.561A6.97 6.97 0 0 0 9 16m7-1a1 1 0 0 0-1 1c0 3.896-.99 7.728-2.875 11.138a1 1 0 1 0 1.75.97A25 25 0 0 0 17 16a1 1 0 0 0-1-1m0-4a5 5 0 0 0-5 5 1 1 0 1 0 2 0 3 3 0 1 1 6 0 26.8 26.8 0 0 1-2.564 11.5 1.003 1.003 0 0 0 1.814.854A28.75 28.75 0 0 0 21 16a5 5 0 0 0-5-5m0-8A13.014 13.014 0 0 0 3 16a11 11 0 0 1-.625 3.666 1 1 0 1 0 1.886.666c.49-1.391.74-2.856.739-4.332a11 11 0 1 1 22 0c0 2.285-.221 4.564-.661 6.806A1 1 0 0 0 27.32 24a1 1 0 0 0 .98-.806c.466-2.37.7-4.78.7-7.194A13.015 13.015 0 0 0 16 3m-4.2 16.021a1 1 0 0 0-1.175.781 18.9 18.9 0 0 1-2.151 5.68 1 1 0 0 0 1.732 1 20.8 20.8 0 0 0 2.375-6.28 1 1 0 0 0-.781-1.18M16 7q-.565 0-1.125.07a1 1 0 0 0 .25 1.984A7.01 7.01 0 0 1 23 16c0 1.295-.08 2.59-.24 3.875a.998.998 0 1 0 1.98.258 33 33 0 0 0 .25-4.125A9.01 9.01 0 0 0 16 7m7.241 16.031a1 1 0 0 0-1.218.719 33 33 0 0 1-.625 2.125 1 1 0 0 0 .943 1.319 1 1 0 0 0 .948-.683c.25-.74.473-1.5.668-2.256a1 1 0 0 0-.715-1.223"></path></symbol>
+  <symbol id="radar-fa-ranking" viewBox="0 0 32 32"><path fill="currentColor" d="M14.051 12.816a1 1 0 0 1 .633-1.265l1.5-.5A1 1 0 0 1 17.5 12v5a1 1 0 0 1-2 0v-3.613l-.184.062a1 1 0 0 1-1.265-.633M31 26a1 1 0 0 1-1 1H2a1 1 0 0 1 0-2h1V13a2 2 0 0 1 2-2h5V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9h5a2 2 0 0 1 2 2v7h1a1 1 0 0 1 1 1m-9-8v7h5v-7zm-10 7h8V7h-8zm-7 0h5V13H5z"></path></symbol>
+  <symbol id="radar-fa-binoculars" viewBox="0 0 32 32"><path fill="currentColor" d="M29.65 18.984a6 6 0 0 0-.294-.682L24.157 6.475a1 1 0 0 0-.207-.305 4 4 0 0 0-5.657 0 1 1 0 0 0-.293.705V10h-4V6.875a1 1 0 0 0-.293-.707 4 4 0 0 0-5.657 0 1 1 0 0 0-.208.305L2.645 18.3q-.168.33-.294.681A6 6 0 1 0 14 21v-9h4v9a6 6 0 1 0 11.65-2.016M9.589 7.469A2 2 0 0 1 12 7.344v9.188a5.99 5.99 0 0 0-5.849-1.24zM8 25a4 4 0 1 1 0-8 4 4 0 0 1 0 8M20 7.343a2 2 0 0 1 2.411.125l3.438 7.822A5.99 5.99 0 0 0 20 16.531zM24 25a4 4 0 1 1 0-8 4 4 0 0 1 0 8"></path></symbol>
+  <symbol id="radar-fa-crosshair" viewBox="0 0 32 32"><path fill="currentColor" d="M29 15h-1.043A12.02 12.02 0 0 0 17 4.043V3a1 1 0 0 0-2 0v1.043A12.02 12.02 0 0 0 4.043 15H3a1 1 0 0 0 0 2h1.043A12.02 12.02 0 0 0 15 27.958V29a1 1 0 0 0 2 0v-1.043A12.02 12.02 0 0 0 27.958 17H29a1 1 0 0 0 0-2M17 25.95V25a1 1 0 0 0-2 0v.95A10.02 10.02 0 0 1 6.05 17H7a1 1 0 0 0 0-2h-.95A10.02 10.02 0 0 1 15 6.05V7a1 1 0 0 0 2 0v-.95A10.02 10.02 0 0 1 25.95 15H25a1 1 0 0 0 0 2h.95A10.02 10.02 0 0 1 17 25.95M16 11a5 5 0 1 0 0 10 5 5 0 0 0 0-10m0 8a3 3 0 1 1 0-5.999A3 3 0 0 1 16 19"></path></symbol>
+  <symbol id="radar-fa-cloud-security" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M13.884 7.071a10.5 10.5 0 0 1 5.52-1.571 10.5 10.5 0 0 1 10.5 10.476v.104H29.9a.955.955 0 0 1-1.903 0h-.004a8.6 8.6 0 0 0-2.516-6.155A8.59 8.59 0 0 0 10.813 16a.955.955 0 1 1-1.91 0c0-.964.132-1.923.393-2.85-.13-.014-.261-.014-.392-.014a5.728 5.728 0 0 0 0 11.455h6.685a.954.954 0 1 1 0 1.909H8.903a7.636 7.636 0 1 1 1.108-15.193 10.5 10.5 0 0 1 3.872-4.236M26.8 19.818h.955a.954.954 0 0 1 .954.955v4.773a.955.955 0 0 1-.954.954h-8.591a.955.955 0 0 1-.954-.954v-4.773a.954.954 0 0 1 .954-.955h.955v-.477a3.34 3.34 0 1 1 6.681 0zm-4.353-1.49c-.268.269-.42.633-.42 1.013v.477h2.864v-.477a1.432 1.432 0 0 0-2.444-1.013m-2.328 3.4v2.863H26.8v-2.864z" clip-rule="evenodd"></path></symbol>
+  <symbol id="radar-fa-cpu" viewBox="0 0 32 32"><path fill="currentColor" d="M19 12h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1m-1 6h-4v-4h4zm11 0h-2v-4h2a1 1 0 0 0 0-2h-2V7a2 2 0 0 0-2-2h-5V3a1 1 0 0 0-2 0v2h-4V3a1 1 0 0 0-2 0v2H7a2 2 0 0 0-2 2v5H3a1 1 0 0 0 0 2h2v4H3a1 1 0 0 0 0 2h2v5a2 2 0 0 0 2 2h5v2a1 1 0 0 0 2 0v-2h4v2a1 1 0 0 0 2 0v-2h5a2 2 0 0 0 2-2v-5h2a1 1 0 0 0 0-2m-4 7H7V7h18v18"></path></symbol>
+  <symbol id="radar-fa-training" viewBox="0 0 32 32"><path fill="currentColor" d="m28.57 11.596-12.188-6.5a.81.81 0 0 0-.764 0l-12.188 6.5a.812.812 0 0 0 0 1.434l2.82 1.504v4.917c-.001.4.146.785.412 1.082C7.992 22.015 10.974 24.5 16 24.5c1.667.014 3.32-.288 4.875-.89v3.328a.812.812 0 1 0 1.625 0v-4.113a11.7 11.7 0 0 0 2.838-2.292c.266-.297.413-.682.412-1.082v-4.917l2.82-1.504a.813.813 0 0 0 0-1.434M16 22.876c-4.395 0-6.98-2.148-8.125-3.425v-4.05l7.743 4.129a.81.81 0 0 0 .764 0l4.493-2.396v4.706c-1.28.598-2.892 1.035-4.875 1.035m8.125-3.429a10 10 0 0 1-1.625 1.448v-4.629l1.625-.866zm-2.031-4.805-.023-.013-5.687-3.033a.812.812 0 0 0-.764 1.434l4.747 2.533L16 17.89 5.539 12.313 16 6.733l10.461 5.58z"></path></symbol>
+  <symbol id="radar-fa-new" viewBox="0 0 32 32"><path fill="currentColor" d="M22.785 16.521 17.45 14.55l-1.965-5.34a1.647 1.647 0 0 0-3.09 0l-1.978 5.34-5.34 1.965a1.647 1.647 0 0 0 0 3.09l5.34 1.978 1.965 5.34a1.647 1.647 0 0 0 3.09 0l1.978-5.34 5.34-1.965a1.647 1.647 0 0 0 0-3.09zm-6.266 3.637a.83.83 0 0 0-.49.49l-2.095 5.677-2.092-5.673a.83.83 0 0 0-.494-.494l-5.673-2.091 5.673-2.092a.83.83 0 0 0 .494-.494l2.092-5.673 2.09 5.673a.83.83 0 0 0 .491.49l5.677 2.096zm.724-12.848a.827.827 0 0 1 .828-.828h1.655V4.827a.828.828 0 0 1 1.655 0v1.655h1.654a.827.827 0 1 1 0 1.655h-1.654v1.655a.828.828 0 0 1-1.655 0V8.137H18.07a.83.83 0 0 1-.828-.827M28 12.274a.827.827 0 0 1-.827.828h-.828v.827a.828.828 0 0 1-1.655 0v-.827h-.827a.827.827 0 0 1 0-1.655h.827v-.827a.828.828 0 0 1 1.655 0v.827h.828a.827.827 0 0 1 .827.827"></path></symbol>
+</svg>
 <div class="top-accent"></div>
 
 <header class="app-header">
@@ -1987,7 +2062,7 @@
 </div>
 
 <footer class="radar-footer" id="radarFooter">
-  <span class="radar-version" title="RADAR version">v1.0.2</span>
+  <span class="radar-version" title="RADAR version">v1.1.0</span>
   <span class="rf-text">
     <span class="rf-long">Unofficial community tool. No affiliation with or endorsement by the SANS Institute.</span>
     <span class="rf-short">Unofficial tool. No SANS affiliation or endorsement.</span>
@@ -2005,7 +2080,7 @@
 <div class="modal-backdrop" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateHeading">
   <div class="modal-card update-card">
     <div class="modal-head">
-      <h3 id="updateHeading"><span id="updateTitle">Update RADAR</span> <span class="radar-version">v1.0.2</span></h3>
+      <h3 id="updateHeading"><span id="updateTitle">Update RADAR</span> <span class="radar-version">v1.1.0</span></h3>
       <button class="modal-close" id="btnCloseUpdate" aria-label="Close">&times;</button>
     </div>
     <div class="modal-body update-body">
@@ -2071,7 +2146,7 @@
           <input type="file" id="fileJsonInput" aria-label="Import public SANS event data JSON" accept=".json,application/json" style="font-size:12px;max-width:100%;" />
           <button class="btn-secondary" id="btnSaveHtml">Save Updated Standalone HTML</button>
         </div>
-        <p id="localDownloadHelp" class="helper-note">Downloads (including <strong>Save copy</strong> in the header) are named <code>radar_v1.0.2_&lt;date&gt;.html</code> and omit filters, personal blackout dates and the current map view. Keep the copy beside the script. It prefers <code>index.html</code>. Add <code>--html "filename.html"</code> to select another copy or use <code>--check</code> to verify the selected file offline.</p>
+        <p id="localDownloadHelp" class="helper-note">Downloads (including <strong>Save copy</strong> in the header) are named <code>radar_v1.1.0_&lt;date&gt;.html</code> and omit filters, personal blackout dates and the current map view. Keep the copy beside the script. It prefers <code>index.html</code>. Add <code>--html "filename.html"</code> to select another copy or use <code>--check</code> to verify the selected file offline.</p>
       </div>
       <div class="change-summary hidden" id="changeSummary" aria-live="polite"></div>
       <div class="update-status" id="liveStatus" role="status" aria-live="polite"></div>
@@ -2198,7 +2273,7 @@
     return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   }
 
-  // Only https links to sans.org pages, and https photos from SANS's image hosts, become URLs. Anything else renders as text.
+  // Imported URLs use SANS allowlists. Certification links come only from the built-in catalog.
   function safeUrl(u, hosts) {
     if (typeof u !== "string" || !u.trim()) return "";
     var url;
@@ -2629,6 +2704,313 @@
       }
     }
     return { start: start, end: end, estimated: estimated };
+  }
+
+  // Names and destinations are from the GIAC catalog, with the SSAP credential on sans.org.
+  // Imported schedule data is text only. It cannot provide a certification URL.
+  var CREDENTIALS = {
+    "AWS": {"name":"GIAC AWS Secure Builder Micro-Credential","url":"https://www.giac.org/micro-credentials/aws-secure-builder"},
+    "GAIPS": {"acronym":"GAIPS","name":"GIAC AI Platform Security","url":"https://www.giac.org/certifications/ai-security-platform-security-gaips"},
+    "GAIPT": {"acronym":"GAIPT","name":"GIAC AI Penetration Tester","url":"https://www.giac.org/certifications/offensive-ai-penetration-tester-gaipt"},
+    "GASAE": {"acronym":"GASAE","name":"GIAC AI Security Automation Engineer","url":"https://www.giac.org/certifications/ai-security-automation-engineer-gasae"},
+    "GASF": {"acronym":"GASF","name":"GIAC Advanced Smartphone Forensics","url":"https://www.giac.org/certifications/advanced-smartphone-forensics-gasf"},
+    "GAWN": {"acronym":"GAWN","name":"GIAC Assessing and Auditing Wireless Networks","url":"https://www.giac.org/certifications/assessing-auditing-wireless-networks-gawn"},
+    "GBFA": {"acronym":"GBFA","name":"GIAC Battlefield Forensics and Acquisition","url":"https://www.giac.org/certifications/battlefield-forensics-acquisition-gbfa"},
+    "GCAD": {"acronym":"GCAD","name":"GIAC Cloud Security Architecture and Design","url":"https://www.giac.org/certifications/cloud-security-architecture-design-gcad"},
+    "GCCC": {"acronym":"GCCC","name":"GIAC Critical Controls Certification","url":"https://www.giac.org/certifications/critical-controls-certification-gccc"},
+    "GCDA": {"acronym":"GCDA","name":"GIAC Certified Detection Analyst","url":"https://www.giac.org/certifications/certified-detection-analyst-gcda"},
+    "GCED": {"acronym":"GCED","name":"GIAC Certified Enterprise Defender","url":"https://www.giac.org/certifications/certified-enterprise-defender-gced"},
+    "GCFA": {"acronym":"GCFA","name":"GIAC Certified Forensic Analyst","url":"https://www.giac.org/certifications/certified-forensic-analyst-gcfa"},
+    "GCFE": {"acronym":"GCFE","name":"GIAC Certified Forensic Examiner","url":"https://www.giac.org/certifications/certified-forensic-examiner-gcfe"},
+    "GCFR": {"acronym":"GCFR","name":"GIAC Cloud Forensics Responder","url":"https://www.giac.org/certifications/cloud-forensics-responder-gcfr"},
+    "GCIA": {"acronym":"GCIA","name":"GIAC Certified Intrusion Analyst","url":"https://www.giac.org/certifications/certified-intrusion-analyst-gcia"},
+    "GCIH": {"acronym":"GCIH","name":"GIAC Certified Incident Handler","url":"https://www.giac.org/certifications/certified-incident-handler-gcih"},
+    "GCIL": {"acronym":"GCIL","name":"GIAC Cyber Incident Leader","url":"https://www.giac.org/certifications/cyber-incident-leader-gcil"},
+    "GCIP": {"acronym":"GCIP","name":"GIAC Critical Infrastructure Protection","url":"https://www.giac.org/certifications/critical-infrastructure-protection-gcip"},
+    "GCLD": {"acronym":"GCLD","name":"GIAC Cloud Security Essentials","url":"https://www.giac.org/certifications/cloud-security-essentials-gcld"},
+    "GCPN": {"acronym":"GCPN","name":"GIAC Cloud Penetration Tester","url":"https://www.giac.org/certifications/cloud-penetration-tester-gcpn"},
+    "GCSA": {"acronym":"GCSA","name":"GIAC Cloud Security Automation","url":"https://www.giac.org/certifications/cloud-security-automation-gcsa"},
+    "GCTD": {"acronym":"GCTD","name":"GIAC Cloud Threat Detection","url":"https://www.giac.org/certifications/cloud-threat-detection-gctd"},
+    "GCTI": {"acronym":"GCTI","name":"GIAC Cyber Threat Intelligence","url":"https://www.giac.org/certifications/cyber-threat-intelligence-gcti"},
+    "GDAT": {"acronym":"GDAT","name":"GIAC Defending Advanced Threats","url":"https://www.giac.org/certifications/defending-advanced-threats-gdat"},
+    "GDSA": {"acronym":"GDSA","name":"GIAC Defensible Security Architect","url":"https://www.giac.org/certifications/defensible-security-architecture-gdsa","alias":"GIAC Defensible Security Architecture"},
+    "GEIR": {"acronym":"GEIR","name":"GIAC Enterprise Incident Response","url":"https://www.giac.org/certifications/enterprise-incident-responder-geir","alias":"GIAC Enterprise Incident Responder"},
+    "GFACT": {"name":"GIAC Foundational Cybersecurity Technologies","acronym":"GFACT","url":"https://www.giac.org/certifications/foundational-cybersecurity-technologies-gfact"},
+    "GGRCL": {"acronym":"GGRCL","name":"GIAC GRC Leader","url":"https://www.giac.org/certifications/grc-leader-ggrcl"},
+    "GICSP": {"acronym":"GICSP","name":"Global Industrial Cyber Security Professional","url":"https://www.giac.org/certifications/global-industrial-cyber-security-professional-gicsp"},
+    "GIME": {"acronym":"GIME","name":"GIAC iOS and macOS Examiner","url":"https://www.giac.org/certifications/ios-macos-examiner-gime"},
+    "GISF": {"acronym":"GISF","name":"GIAC Information Security Fundamentals","url":"https://www.giac.org/certifications/information-security-fundamentals-gisf"},
+    "GISP": {"acronym":"GISP","name":"GIAC Information Security Professional","url":"https://www.giac.org/certifications/information-security-professional-gisp"},
+    "GLIR": {"acronym":"GLIR","name":"GIAC Linux Incident Responder","url":"https://www.giac.org/certifications/linux-incident-responder-glir"},
+    "GMLE": {"acronym":"GMLE","name":"GIAC Machine Learning Engineer","url":"https://www.giac.org/certifications/machine-learning-engineer-gmle"},
+    "GMOB": {"acronym":"GMOB","name":"GIAC Mobile Device Security Analyst","url":"https://www.giac.org/certifications/mobile-device-security-analyst-gmob"},
+    "GMON": {"acronym":"GMON","name":"GIAC Continuous Monitoring Certification","url":"https://www.giac.org/certifications/continuous-monitoring-certification-gmon"},
+    "GNFA": {"acronym":"GNFA","name":"GIAC Network Forensic Analyst","url":"https://www.giac.org/certifications/network-forensic-analyst-gnfa"},
+    "GOAA": {"acronym":"GOAA","name":"GIAC Offensive AI Analyst","url":"https://www.giac.org/certifications/offensive-ai-analyst-goaa"},
+    "GOSI": {"acronym":"GOSI","name":"GIAC Open Source Intelligence","url":"https://www.giac.org/certifications/open-source-intelligence-gosi"},
+    "GPCS": {"acronym":"GPCS","name":"GIAC Public Cloud Security","url":"https://www.giac.org/certifications/public-cloud-security-gpcs"},
+    "GPEN": {"acronym":"GPEN","name":"GIAC Penetration Tester","url":"https://www.giac.org/certifications/penetration-tester-gpen"},
+    "GPYC": {"acronym":"GPYC","name":"GIAC Python Coder","url":"https://www.giac.org/certifications/python-coder-gpyc"},
+    "GREM": {"acronym":"GREM","name":"GIAC Reverse Engineering Malware","url":"https://www.giac.org/certifications/reverse-engineering-malware-grem"},
+    "GRID": {"acronym":"GRID","name":"GIAC Response and Industrial Defense","url":"https://www.giac.org/certifications/response-industrial-defense-grid"},
+    "GRTP": {"acronym":"GRTP","name":"GIAC Red Team Professional","url":"https://www.giac.org/certifications/red-team-professional-grtp"},
+    "GSEC": {"acronym":"GSEC","name":"GIAC Security Essentials","url":"https://www.giac.org/certifications/security-essentials-gsec"},
+    "GSLC": {"acronym":"GSLC","name":"GIAC Security Leadership","url":"https://www.giac.org/certifications/security-leadership-gslc"},
+    "GSOA": {"acronym":"GSOA","name":"GIAC Strategic OSINT Analyst","url":"https://www.giac.org/certifications/strategic-osint-analyst-gsoa"},
+    "GSOC": {"acronym":"GSOC","name":"GIAC Security Operations Certified","url":"https://www.giac.org/certifications/security-operations-certified-gsoc"},
+    "GSOM": {"acronym":"GSOM","name":"GIAC Security Operations Manager","url":"https://www.giac.org/certifications/security-operations-manager-gsom"},
+    "GSTRT": {"acronym":"GSTRT","name":"GIAC Strategic Planning, Policy, and Leadership","url":"https://www.giac.org/certifications/strategic-planning-policy-leadership-gstrt"},
+    "GWAPT": {"acronym":"GWAPT","name":"GIAC Web Application Penetration Tester","url":"https://www.giac.org/certifications/web-application-penetration-tester-gwapt"},
+    "GWEB": {"acronym":"GWEB","name":"GIAC Certified Web Application Defender","url":"https://www.giac.org/certifications/certified-web-application-defender-gweb"},
+    "GXPN": {"acronym":"GXPN","name":"GIAC Exploit Researcher and Advanced Penetration Tester","url":"https://www.giac.org/certifications/exploit-researcher-advanced-penetration-tester-gxpn"},
+    "SSAP": {"acronym":"SSAP","name":"SANS Security Awareness Professional","url":"https://www.sans.org/cyber-security-certifications/sans-security-awareness-professional-credential"}
+  };
+  var CERT_NAMES = Object.create(null);
+  function certKey(label) {
+    return String(label || "").toLowerCase().replace(/\s*\([a-z0-9-]+\)\s*$/i, "")
+      .replace(/^giac\s+/, "").replace(/\s+certification$/, "").replace(/[^a-z0-9]/g, "");
+  }
+  Object.keys(CREDENTIALS).forEach(function(id) {
+    var cert = CREDENTIALS[id];
+    CERT_NAMES[certKey(id)] = id;
+    CERT_NAMES[certKey(cert.name)] = id;
+    if (cert.alias) CERT_NAMES[certKey(cert.alias)] = id;
+  });
+
+  function credentials(c) {
+    var raw = (c.cert || "").trim();
+    // The SANS event cards omit both choices for this combined class.
+    if (c.code === "SEC537" && (!raw || /GOAA.*GAIPT|GAIPT.*GOAA/i.test(raw))) {
+      return [CREDENTIALS.GOAA, CREDENTIALS.GAIPT];
+    }
+    if (!raw) return [];
+    var id = CERT_NAMES[certKey(raw)];
+    return id ? [CREDENTIALS[id]] : [{name:raw}];
+  }
+  function credentialHtml(c, compact) {
+    var choices = credentials(c);
+    if (!choices.length) return compact ? "" : '<span class="meta-chip">No certification listed</span>';
+    var items = choices.map(function(cert) {
+      var style = 'credential ' + (compact ? 'stop-course-cert' : 'cert-pill');
+      var label = '<span aria-hidden="true">&#127894;</span><span class="credential-text">' +
+        esc(cert.name) + (cert.acronym ? ' <b>(' + esc(cert.acronym) + ')</b>' : '') + '</span>';
+      var url = cert.url && safeUrl(cert.url, ["giac.org","sans.org"]);
+      if (!url) return '<span class="' + style + '">' + label + '</span>';
+      return '<a class="' + style + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+        label + '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></a>';
+    }).join("");
+    return choices.length > 1 ? '<div class="cert-options"><small>Optional certifications</small>' + items + '</div>' : items;
+  }
+
+  // Catalog focus areas can change with each refresh. An optional owner selection
+  // in focus-overrides.json applies to that course only, leaving the source data intact.
+  var FOCUS_OVERRIDES = {};
+  var FOCUS_META = {
+    "AI": {"name":"Artificial Intelligence","icon":"related"},
+    "Cloud": {"name":"Cloud Security","icon":"cloud-security"},
+    "DFIR": {"name":"Digital Forensics and Incident Response","icon":"fingerprint"},
+    "Defense": {"name":"Cyber Defense","icon":"binoculars"},
+    "ICS": {"name":"Industrial Control Systems Security","icon":"cpu"},
+    "Leadership": {"name":"Cybersecurity Leadership","icon":"ranking"},
+    "New to Cyber": {"name":"New to Cyber","icon":"new"},
+    "OSINT": {"name":"Open-Source Intelligence","icon":"training"},
+    "Offense": {"name":"Offensive Operations","icon":"crosshair"}
+  };
+  var FOCUS_ALIASES = {
+    "ai": "AI",
+    "ai security": "AI",
+    "artificial intelligence": "AI",
+    "artificial intelligence (ai)": "AI",
+    "cloud": "Cloud",
+    "cloud security": "Cloud",
+    "cyber defense": "Defense",
+    "cybersecurity defense": "Defense",
+    "cybersecurity leadership": "Leadership",
+    "cybersecurity management": "Leadership",
+    "defense": "Defense",
+    "dfir": "DFIR",
+    "digital forensics & incident response": "DFIR",
+    "digital forensics and incident response": "DFIR",
+    "ics": "ICS",
+    "industrial control systems": "ICS",
+    "industrial control systems security": "ICS",
+    "leadership": "Leadership",
+    "new to cyber": "New to Cyber",
+    "offense": "Offense",
+    "offensive operations": "Offense",
+    "open source intelligence": "OSINT",
+    "open source intelligence (osint)": "OSINT",
+    "open-source intelligence": "OSINT",
+    "open-source intelligence (osint)": "OSINT",
+    "osint": "OSINT"
+  };
+  var AI_DEPTH = {
+    "FOR478": "Includes AI skills",
+    "FOR508": "Includes AI skills",
+    "FOR563": "AI-focused course",
+    "FOR577": "Includes AI skills",
+    "FOR585": "Includes AI skills",
+    "FOR610": "Includes AI skills",
+    "LDR433": "Includes AI skills",
+    "LDR516": "Includes AI skills",
+    "LDR519": "Includes AI skills",
+    "LDR520": "AI-focused course",
+    "LDR521": "Includes AI skills",
+    "LDR550": "AI-focused course",
+    "LDR551": "Includes AI skills",
+    "LDR553": "Includes AI skills",
+    "SEC301": "Includes AI skills",
+    "SEC401": "Includes AI skills",
+    "SEC411": "AI-focused course",
+    "SEC411L": "AI-focused course",
+    "SEC450": "Includes AI skills",
+    "SEC495": "AI-focused course",
+    "SEC501": "Includes AI skills",
+    "SEC504": "Includes AI skills",
+    "SEC510": "Includes AI skills",
+    "SEC535": "AI-focused course",
+    "SEC536": "AI-focused course",
+    "SEC537": "AI-focused course",
+    "SEC540": "Includes AI skills",
+    "SEC543": "AI-focused course",
+    "SEC545": "AI-focused course",
+    "SEC546": "AI-focused course",
+    "SEC549": "Includes AI skills",
+    "SEC556": "Includes AI skills",
+    "SEC559": "Includes AI skills",
+    "SEC565": "Includes AI skills",
+    "SEC566": "Includes AI skills",
+    "SEC573": "AI-focused course",
+    "SEC587": "Includes AI skills",
+    "SEC595": "AI-focused course",
+    "SEC598": "AI-focused course",
+    "SEC660": "Includes AI skills"
+  };
+  var FOCUS_DEFAULTS = {
+    "FOR478": ["DFIR","AI"],
+    "FOR498": ["DFIR"],
+    "FOR500": ["DFIR"],
+    "FOR508": ["DFIR","AI"],
+    "FOR509": ["DFIR"],
+    "FOR518": ["DFIR"],
+    "FOR528": ["DFIR"],
+    "FOR563": ["DFIR","AI"],
+    "FOR572": ["DFIR"],
+    "FOR577": ["DFIR","AI"],
+    "FOR578": ["DFIR"],
+    "FOR585": ["DFIR","AI"],
+    "FOR589": ["DFIR"],
+    "FOR608": ["DFIR"],
+    "FOR610": ["DFIR","AI"],
+    "FOR668": ["DFIR"],
+    "FOR710": ["DFIR"],
+    "ICS310": ["ICS"],
+    "ICS410": ["ICS"],
+    "ICS418": ["ICS"],
+    "ICS456": ["ICS"],
+    "ICS515": ["ICS"],
+    "ICS612": ["ICS"],
+    "ICS613": ["ICS"],
+    "LDR414": ["Leadership"],
+    "LDR433": ["Leadership","AI"],
+    "LDR512": ["Leadership"],
+    "LDR514": ["Leadership"],
+    "LDR516": ["Leadership","AI"],
+    "LDR519": ["Leadership","AI"],
+    "LDR520": ["Leadership","AI"],
+    "LDR521": ["Leadership","AI"],
+    "LDR539": ["Leadership"],
+    "LDR550": ["Leadership","AI"],
+    "LDR551": ["Leadership","AI"],
+    "LDR553": ["Leadership","AI"],
+    "SEC275": ["Defense"],
+    "SEC301": ["Defense","AI"],
+    "SEC401": ["Defense","AI"],
+    "SEC401J": ["Defense"],
+    "SEC402": ["Leadership"],
+    "SEC403": ["Leadership"],
+    "SEC405": ["Leadership"],
+    "SEC411": ["Defense","AI"],
+    "SEC411L": ["Defense","AI"],
+    "SEC450": ["Defense","AI"],
+    "SEC480": ["Cloud"],
+    "SEC495": ["Defense","AI"],
+    "SEC497": ["Defense","OSINT"],
+    "SEC501": ["Defense","AI"],
+    "SEC502": ["Cloud"],
+    "SEC503": ["Defense"],
+    "SEC504": ["Offense","AI"],
+    "SEC504J": ["Offense"],
+    "SEC510": ["Cloud","AI"],
+    "SEC511": ["Defense"],
+    "SEC522": ["Cloud"],
+    "SEC529": ["Defense"],
+    "SEC530": ["Defense"],
+    "SEC535": ["Offense","AI"],
+    "SEC536": ["Offense","AI"],
+    "SEC537": ["Offense","AI"],
+    "SEC540": ["Cloud","AI"],
+    "SEC541": ["Cloud"],
+    "SEC542": ["Offense"],
+    "SEC543": ["Offense","AI"],
+    "SEC545": ["Cloud","AI"],
+    "SEC546": ["Cloud","AI"],
+    "SEC549": ["Cloud","AI"],
+    "SEC555": ["Defense"],
+    "SEC556": ["Offense","AI"],
+    "SEC559": ["Cloud","AI"],
+    "SEC560": ["Offense"],
+    "SEC565": ["Offense","AI"],
+    "SEC566": ["Leadership","AI"],
+    "SEC573": ["Defense","AI"],
+    "SEC575": ["Offense"],
+    "SEC580": ["Offense"],
+    "SEC587": ["Defense","AI","OSINT"],
+    "SEC588": ["Offense"],
+    "SEC595": ["Defense","AI"],
+    "SEC598": ["Offense","AI"],
+    "SEC599": ["Offense"],
+    "SEC617": ["Offense"],
+    "SEC660": ["Offense","AI"],
+    "SEC665": ["Offense"],
+    "SEC670": ["Offense"],
+    "SEC673": ["Defense"],
+    "SEC699": ["Offense"],
+    "SEC760": ["Offense"]
+  };
+
+  function focusTags(c) {
+    if (hasOwn.call(FOCUS_OVERRIDES, c.code)) return FOCUS_OVERRIDES[c.code];
+    var tags = [];
+    (c.focus_area || "").split(/[,;|]/).forEach(function(part) {
+      var key = part.trim().toLowerCase();
+      var tag = hasOwn.call(FOCUS_ALIASES, key) && FOCUS_ALIASES[key];
+      if (tag && tags.indexOf(tag) < 0) tags.push(tag);
+    });
+    if (!tags.length && hasOwn.call(FOCUS_DEFAULTS, c.code)) return FOCUS_DEFAULTS[c.code];
+    // SANS also groups these two Defense courses on its dedicated OSINT page.
+    if ((c.code === "SEC497" || c.code === "SEC587") && tags.indexOf("OSINT") < 0) tags.push("OSINT");
+    return tags;
+  }
+  function focusHtml(c) {
+    var tags = focusTags(c);
+    if (!tags.length) return '<span class="meta-chip">' + esc(c.focus_area || "Focus pending") + '</span>';
+    return '<span class="focus-tags">' + tags.map(function(tag) {
+      var meta = FOCUS_META[tag];
+      var info = tag === "AI" && hasOwn.call(AI_DEPTH, c.code) ? AI_DEPTH[c.code] : meta.name;
+      return '<span class="focus-tag focus-' + meta.icon + '" title="' + esc(info) + '">' +
+        '<svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><use href="#radar-fa-' + meta.icon +
+        '"></use></svg>' + esc(tag) + '</span>';
+    }).join("") + '</span>';
+  }
+  function detailMatchesText(c, q) {
+    if (CODE_RE.test(q)) return c.code.toLowerCase() === q;
+    var tags = focusTags(c);
+    if (q === "ai") return tags.indexOf("AI") !== -1;
+    var terms = [c.code, c.title, c.cert, c.focus_area].concat(tags);
+    credentials(c).forEach(function(cert) { terms.push(cert.name, cert.acronym); });
+    c.instructors.forEach(function(i) { terms.push(i.name); });
+    return terms.join(" ").toLowerCase().includes(q);
   }
 
   function offeringHtml(c, ev) {
@@ -4143,8 +4525,8 @@
           '<div class="stop-course-top"><span class="stop-course-code">' + esc(c.code) + (c.has_ctf ? ' <span class="ctf-badge" style="font-size:9px;padding:1px 5px;margin-left:3px;">&#128681; CTF</span>' : '') + '</span>' +
           '<span class="lvl-badge lvl-' + esc(c.level) + '" style="font-size:10px;padding:1px 7px;">' + esc(c.level) + '</span></div>' +
           '<div style="color:#334155;font-weight:600;">' + esc(c.title.replace(c.code + ": ", "")) + '</div>' +
-          offeringHtml(c, ev) + virtualTagHtml(c) +
-          (c.cert ? '<div class="stop-course-cert">&#127894; ' + esc(c.cert) + '</div>' : '') +
+          focusHtml(c) + offeringHtml(c, ev) + virtualTagHtml(c) +
+          credentialHtml(c, true) +
           '</div>';
       }).join("");
 
@@ -4351,12 +4733,12 @@
     var courses = ev.courses;
     var v = eventView(ev);
     var uniqueInst = Object.create(null);
-    var certsCount = 0;
+    var certificates = new Set();
     var lvlCounts = {};
     for (var i = 0; i < courses.length; i++) {
       var c = courses[i];
       lvlCounts[c.level] = (lvlCounts[c.level] || 0) + 1;
-      if (c.cert) certsCount++;
+      credentials(c).forEach(function(cert) { certificates.add(cert.acronym || cert.name); });
       var insts = c.instructors;
       for (var j = 0; j < insts.length; j++) {
         if (!isTbdInstructor(insts[j].name)) uniqueInst[insts[j].name] = true;
@@ -4387,16 +4769,16 @@
       '<div class="meta-box"><div class="mk">Dates &amp; Format</div><div class="mv">' + esc(ev.dates) + '</div><div class="ms">' + esc(ev.format) + '</div></div>' +
       '<div class="meta-box"><div class="mk">Location</div><div class="mv">' + esc(ev.location) + '</div><div class="ms">' + esc(ev.country) + '</div></div>' +
       '<div class="meta-box"><div class="mk">Hotel / Venue</div><div class="mv">' + esc(ev.venue) + '</div><div class="ms">' + esc(ev.address || "Address TBD") + '</div><span class="brand-pill">' + esc(ev.parent_brand) + '</span></div>' +
-      '<div class="meta-box"><div class="mk">Event Size &amp; Lineup</div><div class="mv">' + courses.length + ' Courses &middot; ' + Object.keys(uniqueInst).length + ' Named Instructors</div><div class="ms">' + esc(levelSummary) + ' &middot; ' + certsCount + ' GIAC Certs' + (Number(ev.ctf_course_count) ? ' &middot; ' + Number(ev.ctf_course_count) + ' CTF' : '') + '</div></div>' +
+      '<div class="meta-box"><div class="mk">Event Size &amp; Lineup</div><div class="mv">' + courses.length + ' Courses &middot; ' + Object.keys(uniqueInst).length + ' Named Instructors</div><div class="ms">' + esc(levelSummary) + ' &middot; ' + certificates.size + (certificates.size === 1 ? ' certification' : ' certifications') + (Number(ev.ctf_course_count) ? ' &middot; ' + Number(ev.ctf_course_count) + ' CTF' : '') + '</div></div>' +
       '</div>' + buildCompanionBannerHtml(ev) + '</div>' +
       '<div class="detail-body">' +
       (ev.notes ? '<div class="detail-notice">' + esc(ev.notes) + '</div>' : '') +
       (ev.scrape_error ? '<div class="detail-notice">Some details could not be retrieved. Check the official event page.</div>' : '') +
       deliverySummary(ev) + buildScheduleSnapshotHtml(ev) +
-      '<div class="detail-toolbar"><h3>Courses, Levels, GIAC Certifications &amp; Instructors</h3>' +
+      '<div class="detail-toolbar"><h3>Courses, Certifications &amp; Instructors</h3>' +
       '<div class="detail-course-controls">' +
       '<label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#065F46;cursor:pointer;background:#ECFDF5;border:1px solid #A7F3D0;padding:5px 9px;border-radius:7px;"><input type="checkbox" id="detailCtfOnly" style="width:auto;accent-color:#059669;" /> &#128681; CTF Only</label>' +
-      '<input type="text" id="detailCourseSearch" placeholder="Filter courses or instructors..." />' +
+      '<input type="text" id="detailCourseSearch" placeholder="Course, focus, cert or instructor" aria-label="Filter by course, focus, certification or instructor" />' +
       '<select id="detailLevelFilter" style="width:145px;">' +
       '<option value="">All Levels</option><option value="Beginner">Beginner</option><option value="Essentials">Essentials</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option>' +
       '</select></div></div>' +
@@ -4444,10 +4826,7 @@
         }
         if (lv && c.level !== lv) return false;
         if (ctfOnly && !c.has_ctf) return false;
-        if (q) {
-          var hay = [c.code, c.title, c.cert, c.focus_area].concat(c.instructors.map(function(i) { return i.name; })).join(" ").toLowerCase();
-          if (CODE_RE.test(q) ? c.code.toLowerCase() !== q : !hay.includes(q)) return false;
-        }
+        if (q && !detailMatchesText(c, q)) return false;
         return true;
       });
 
@@ -4473,12 +4852,13 @@
         var courseLink = linkUrl(c.course_url);
 
         return '<div class="course-card"><div>' +
-          '<div class="cc-top"><div><span class="cc-code">' + esc(c.code) + '</span>' + (c.has_ctf ? '<span class="ctf-badge" title="Verified Capture the Flag on official sans.org course page">&#128681; CTF</span>' : '') +
-          '<div class="cc-title">' + (courseLink ? '<a href="' + esc(courseLink) + '" target="_blank" rel="noopener noreferrer">' + esc(c.title) + '</a>' : esc(c.title)) + '</div></div>' +
+          '<div class="cc-top"><span class="cc-code">' + esc(c.code) + '</span>' + focusHtml(c) +
+          (c.has_ctf ? '<span class="ctf-badge" title="Capture the Flag listed on the official SANS course page">&#128681; CTF</span>' : '') +
           '<span class="lvl-badge lvl-' + esc(c.level) + '">' + esc(c.level) + '</span></div>' +
+          '<div class="cc-title">' + (courseLink ? '<a href="' + esc(courseLink) + '" target="_blank" rel="noopener noreferrer">' + esc(c.title) + '</a>' : esc(c.title)) + '</div>' +
           offeringHtml(c, ev) +
           '<div class="cc-tags" style="margin-top:9px;">' +
-          (c.cert ? '<span class="cert-pill">&#127894; ' + esc(c.cert) + '</span>' : '<span class="meta-chip">No GIAC Exam</span>') +
+          credentialHtml(c, false) +
           (c.duration ? '<span class="meta-chip">' + esc(c.duration) + '</span>' : '') +
           (c.cpes ? '<span class="meta-chip">' + esc(c.cpes) + '</span>' : '') +
           '</div></div><div class="cc-instructors">' + instHtml + '</div></div>';
@@ -4617,6 +4997,7 @@
 
   // One delegated listener per list, so re-rendering never re-binds row handlers.
   eventList.addEventListener("click", function(e) {
+    if (e.target.closest && e.target.closest("a[href]")) return;
     var el = e.target.closest ? e.target.closest("[data-ev-id]") : null;
     if (!el || !eventList.contains(el)) return;
     var ev = EVENT_BY_ID[el.getAttribute("data-ev-id")];
@@ -5467,7 +5848,7 @@
     var d = new Date(DATA && DATA.updated_iso ? DATA.updated_iso : NaN);
     if (isNaN(d.getTime())) d = new Date();
     function pad(n) { return (n < 10 ? "0" : "") + n; }
-    return "radar_v1.0.2_" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".html";
+    return "radar_v1.1.0_" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".html";
   }
 
   function downloadStandalone() {
