@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RADAR v1.1.0 — Real-time Atlas of Dates, Agendas & Regions (Live Updater)
+RADAR v1.2.1 — Real-time Atlas of Dates, Agendas & Regions (Live Updater)
 Independent community tool. Not affiliated with, endorsed by, or sponsored
 by the SANS Institute. Uses public SANS training listings.
 --------------------------------------------------------------
@@ -19,7 +19,7 @@ Usage:
   python3 update_radar.py              # Scrape sans.org & update JSON + HTML
   python3 update_radar.py --check      # Check the target without changing it
   python3 update_radar.py --open       # Open the actual file after success
-  python3 update_radar.py --html "radar_v1.1.0.html"
+  python3 update_radar.py --html "radar_v1.2.1.html"
   python3 update_radar.py --serve      # Start the local helper on 127.0.0.1:8765
                                             # (prints a one-time token for the Update dialog)
 """
@@ -111,13 +111,45 @@ def _is_bot_challenge(text: str) -> bool:
     return len(text) < 5000 and ("_Incapsula_Resource" in text or "Incapsula incident" in text or "Request unsuccessful" in text)
 
 
+# The updater reads public SANS data and, only for an unmapped city, Nominatim.
+# Instructor headshots are links for the browser, never a fetch target here.
+_SANS_HOSTS = {"www.sans.org", "sans.org"}
+_IMAGE_HOSTS = _SANS_HOSTS | {"images.contentstack.io"}
+_GEOCODER_HOSTS = {"nominatim.openstreetmap.org"}
+
+
+def _source_url(value: str, hosts: set[str], label: str) -> None:
+    if isinstance(value, str) and not re.search(r"[\s\x00-\x1f\x7f\\]", value):
+        parts = urllib.parse.urlsplit(value)
+        if (parts.scheme == "https" and parts.hostname in hosts
+                and parts.netloc.lower() in {parts.hostname, parts.hostname + ":443"}):
+            return
+    raise ValueError(f"Unapproved or malformed HTTPS URL for {label}.")
+
+
+class _SourceRedirect(urllib.request.HTTPRedirectHandler):
+    def __init__(self, hosts):
+        self.hosts = hosts
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _source_url(newurl, self.hosts, "redirect")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open_source(req: urllib.request.Request, timeout: int, hosts=_SANS_HOSTS):
+    _source_url(req.full_url, hosts, "data request")
+    opener = urllib.request.build_opener(_SourceRedirect(hosts))
+    return opener.open(req, timeout=timeout)
+
+
 def fetch_url(url: str, timeout: int = 20, retries: int = 4) -> str:
     """GET a sans.org page, retrying with backoff if the site's bot protection returns a challenge page."""
+    _source_url(url, _SANS_HOSTS, "SANS page")
     last = ""
     for attempt in range(retries + 1):
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with _open_source(req, timeout) as resp:
                 text = resp.read().decode("utf-8")
         except Exception:
             if attempt >= retries:
@@ -670,7 +702,7 @@ def post_json(url: str, payload: dict, timeout: int = 30) -> dict:
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with _open_source(req, timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
@@ -1216,9 +1248,9 @@ def geocode_city(location: str, country: str) -> tuple[float, float]:
             q = urllib.parse.urlencode({"q": qtext, "format": "json", "limit": 1})
             req = urllib.request.Request(
                 f"https://nominatim.openstreetmap.org/search?{q}",
-                headers={"User-Agent": "RADAR-updater/1.1.0 (personal event map; stdlib urllib)"},
+                headers={"User-Agent": "RADAR-updater/1.2.1 (personal event map; stdlib urllib)"},
             )
-            with urllib.request.urlopen(req, timeout=10) as resp:
+            with _open_source(req, 10, _GEOCODER_HOSTS) as resp:
                 arr = json.loads(resp.read().decode("utf-8"))
                 if arr:
                     coords = (float(arr[0]["lat"]), float(arr[0]["lon"]))
@@ -1564,85 +1596,162 @@ def build_dataset(verbose: bool = True) -> dict:
                 events[ev_idx]["lat"] = round(events[ev_idx]["lat"] + radius * math.cos(angle), 5)
                 events[ev_idx]["lng"] = round(events[ev_idx]["lng"] + radius * math.sin(angle), 5)
 
-    unique_courses = sorted({c["code"] for ev in events for c in ev["courses"]})
-    ctf_courses = sorted({c for c, has in course_ctf_map.items() if has})
-    unique_instructors = sorted({
-        i["name"] for ev in events for c in ev["courses"] for i in c["instructors"]
-        if not is_tbd_instructor(i["name"])
-    })
-    instructors_with_photos = sorted({
-        i["name"] for ev in events for c in ev["courses"] for i in c["instructors"]
-        if not is_tbd_instructor(i["name"]) and i.get("photo")
-    })
-
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     dataset = {
         "updated_at": format_display_stamp(local_display_time(now_utc)),
         "updated_iso": now_utc.isoformat(timespec="seconds"),
         "source": "https://www.sans.org/cyber-security-training-events",
-        "stats": {
-            "total_events": len(events),
-            "regions": {b: sum(1 for ev in events if ev["region_bucket"] == b) for b in REGION_NAMES},
-            "total_offerings": sum(ev["course_count"] for ev in events),
-            "unique_courses": len(unique_courses),
-            "ctf_courses": len(ctf_courses),
-            "unique_instructors": len(unique_instructors),
-            "instructors_with_photos": len(instructors_with_photos),
-            "events_with_netwars": sum(1 for ev in events if ev["has_netwars"]),
-            "events_with_community_night": sum(1 for ev in events if ev["has_community_night"]),
-            "events_with_special": sum(1 for ev in events if ev["has_special_events"]),
-            "live_online_events": sum(1 for ev in events if ev.get("is_virtual_event")),
-            "colocated_pairs": sum(len(ev["colocated_events"]) for ev in events) // 2,
-        },
+        "stats": _summary(events),
         "events": events,
     }
     return dataset
 
 
+def _summary(events: list[dict]) -> dict:
+    courses = [c for ev in events for c in ev["courses"]]
+    codes = {c["code"] for c in courses}
+    ctf_codes = {c["code"] for c in courses if c["has_ctf"]}
+    named = [i for c in courses for i in c["instructors"] if not is_tbd_instructor(i["name"])]
+    instructors = {i["name"] for i in named}
+    with_photos = {i["name"] for i in named if i.get("photo")}
+    return {
+        "total_events": len(events),
+        "regions": {b: sum(1 for ev in events if ev["region_bucket"] == b) for b in REGION_NAMES},
+        "total_offerings": sum(ev["course_count"] for ev in events),
+        "unique_courses": len(codes),
+        "ctf_courses": len(ctf_codes),
+        "unique_instructors": len(instructors),
+        "instructors_with_photos": len(with_photos),
+        "events_with_netwars": sum(1 for ev in events if ev["has_netwars"]),
+        "events_with_community_night": sum(1 for ev in events if ev["has_community_night"]),
+        "events_with_special": sum(1 for ev in events if ev["has_special_events"]),
+        "live_online_events": sum(1 for ev in events if ev.get("is_virtual_event")),
+        "colocated_pairs": sum(len(ev["colocated_events"]) for ev in events) // 2,
+    }
+
+
+def _required_text(record: dict, field: str) -> str:
+    value = record.get(field) if isinstance(record, dict) else None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"Missing or invalid {field} in the schedule.")
+    return value
+
+
+def _records(record: dict, field: str) -> list[dict]:
+    items = record.get(field)
+    if not isinstance(items, list) or any(not isinstance(x, dict) for x in items):
+        raise ValueError(f"Invalid {field} list in the schedule.")
+    return items
+
+
+def _date_range(record: dict, label: str, prefix: str = "", required: bool = False) -> None:
+    start = record.get(prefix + "start", "")
+    end = record.get(prefix + "end", "")
+    if not required and start == end == "":
+        return
+    # Some course dates are outside the event window. Retain those with their
+    # original notes, and allow an unknown course end without inventing a date.
+    try:
+        first = datetime.date.fromisoformat(start)
+        last = datetime.date.fromisoformat(end) if end != "" else None
+        if (first.isoformat() == start and
+                ((last is None and not required) or
+                 (last is not None and last.isoformat() == end and last >= first))):
+            return
+    except (ValueError, TypeError):
+        pass
+    raise ValueError(f"Invalid or reversed {prefix.rstrip('_') or 'calendar'} dates for {label}.")
+
+
+def validate_publication(data: dict) -> None:
+    """Check a standalone candidate before publication, without changing any fields."""
+    stamp = _required_text(data, "updated_iso")
+    if datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00")).tzinfo is None:
+        raise ValueError("The snapshot time must include its UTC offset.")
+    _source_url(_required_text(data, "source"), _SANS_HOSTS, "schedule source")
+    events = _records(data, "events")
+    if not events:
+        raise ValueError("Cannot publish an empty event list.")
+    ids, urls = set(), set()
+    for ev in events:
+        key = _required_text(ev, "id")
+        url = _required_text(ev, "url")
+        _source_url(url, _SANS_HOSTS, key)
+        path = urllib.parse.urlsplit(url).path.rstrip("/")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", key) or key in ids or not path or path in urls:
+            raise ValueError(f"Invalid or duplicate event ID or URL for {key}.")
+        ids.add(key)
+        urls.add(path)
+        _required_text(ev, "name")
+        _required_text(ev, "location")
+        if ev.get("scrape_error") or ev.get("region_bucket") not in REGION_NAMES:
+            raise ValueError(f"Incomplete event or invalid region for {key}.")
+        _date_range(ev, key, required=True)
+        for prefix in ("index_", "summit_", "training_"):
+            _date_range(ev, key, prefix)
+        courses = _records(ev, "courses")
+        if type(ev.get("course_count")) is not int or ev["course_count"] != len(courses):
+            raise ValueError(f"Inconsistent course count for {key}.")
+        if type(ev.get("is_virtual_event")) is not bool:
+            raise ValueError(f"Unknown event format for {key}.")
+        if ev["is_virtual_event"]:
+            if (ev.get("lat") is not None or ev.get("lng") is not None
+                    or any(c.get("delivery") != "virtual" for c in courses)):
+                raise ValueError(f"Unexpected location or delivery mode at Live Online event {key}.")
+        else:
+            for field, limit in (("lat", 90), ("lng", 180)):
+                value = ev.get(field)
+                if type(value) not in (float, int) or not -limit <= value <= limit:
+                    raise ValueError(f"Invalid {field} for {key}.")
+        for c in courses:
+            code = _required_text(c, "code")
+            _required_text(c, "title")
+            if (not re.fullmatch(r"[A-Z]{2,8}[0-9]{3,4}[A-Z]?", code)
+                    or c.get("delivery") not in ("in_person", "virtual", "hybrid", "unknown")
+                    or type(c.get("has_ctf")) is not bool):
+                raise ValueError(f"Invalid course metadata for {code} at {key}.")
+            _date_range(c, code)
+            if c.get("course_url", "") != "":
+                _source_url(c["course_url"], _SANS_HOSTS, code)
+            instructors = _records(c, "instructors")
+            if not instructors:
+                raise ValueError(f"Missing instructor or TBD status for {code} at {key}.")
+            for person in instructors:
+                _required_text(person, "name")
+                if person.get("profile_url", "") != "":
+                    _source_url(person["profile_url"], _SANS_HOSTS, "instructor profile")
+                if person.get("photo", "") != "":
+                    _source_url(person["photo"], _IMAGE_HOSTS, "instructor photo")
+        sessions = [item for day in _records(ev, "special_schedule") for item in _records(day, "items")]
+        for item in sessions:
+            _required_text(item, "title")
+        wars = ev.get("netwars_events")
+        if not isinstance(wars, list) or not all(isinstance(name, str) for name in wars):
+            raise ValueError(f"Invalid NetWars schedule for {key}.")
+        if (ev.get("special_event_count") != len(sessions)
+                or ev.get("ctf_course_count") != sum(c["has_ctf"] for c in courses)
+                or ev.get("has_special_events") is not bool(sessions)
+                or ev.get("has_netwars") is not bool(wars)
+                or ev.get("has_community_night") is not bool(_records(ev, "community_nights"))):
+            raise ValueError(f"Inconsistent event summary for {key}.")
+    for ev in events:
+        for pair in _records(ev, "colocated_events"):
+            other = _required_text(pair, "id")
+            if other not in ids or other == ev["id"]:
+                raise ValueError("Invalid co-located event reference.")
+    actual = data.get("stats")
+    expected = _summary(events)
+    if not expected["total_offerings"]:
+        raise ValueError("No offerings were recovered across the entire event index.")
+    for name, count in expected.items():
+        if not isinstance(actual, dict) or type(actual.get(name)) is not type(count) or actual[name] != count:
+            raise ValueError(f"Invalid or inconsistent schedule total: {name}.")
+
+
 def _check_coverage(dataset: dict, previous: dict) -> None:
     """Reject incomplete candidates. Expired events do not count as lost coverage."""
-    events = dataset.get("events")
-    if not isinstance(events, list) or not events:
-        raise ValueError("Cannot publish an empty event list.")
-    current = {}
-    ids = set()
-    for ev in events:
-        url = ev["url"].rstrip("/")
-        if not url or url in current or not ev["id"] or ev["id"] in ids:
-            raise ValueError(f"Missing or duplicate event ID or URL: {url}")
-        ids.add(ev["id"])
-        current[url] = ev
-        if ev.get("scrape_error") or not ev["name"] or not ev["location"]:
-            raise ValueError(f"Incomplete event: {url}")
-        if datetime.date.fromisoformat(ev["end"]) < datetime.date.fromisoformat(ev["start"]):
-            raise ValueError(f"Reversed event dates: {url}")
-        if ev.get("is_virtual_event"):
-            if ev["lat"] is not None or ev["lng"] is not None:
-                raise ValueError(f"Live Online event should not carry map coordinates: {url}")
-            if any(c.get("delivery") != "virtual" for c in ev["courses"]):
-                raise ValueError(f"Live Online event has a non-virtual class: {url}")
-        elif (not isinstance(ev["lat"], (int, float)) or not isinstance(ev["lng"], (int, float))
-              or not (-90 <= ev["lat"] <= 90 and -180 <= ev["lng"] <= 180)):
-            raise ValueError(f"Invalid coordinates: {url}")
-        if ev.get("region_bucket") not in REGION_NAMES:
-            raise ValueError(f"Unknown region bucket {ev.get('region_bucket')!r}: {url}")
-        if not isinstance(ev["courses"], list) or ev["course_count"] != len(ev["courses"]):
-            raise ValueError(f"Inconsistent course count: {url}")
-        for c in ev["courses"]:
-            if not c["code"] or not c["title"] or not c["instructors"]:
-                raise ValueError(f"Incomplete course data: {url}")
-            if c.get("start"):
-                datetime.date.fromisoformat(c["start"])
-            if c.get("end") and (not c.get("start") or
-                                 datetime.date.fromisoformat(c["end"]) < datetime.date.fromisoformat(c["start"])):
-                raise ValueError(f"Invalid class dates for {c['code']} at {url}")
-    offers = sum(e["course_count"] for e in events)
-    if not offers and any(e.get("courses") for e in previous["events"]):
-        raise ValueError("No course offerings were recovered across the entire event index.")
-    stats = dataset["stats"]
-    if stats["total_events"] != len(events) or stats["total_offerings"] != offers:
-        raise ValueError("The event or course totals do not match the dataset.")
-
+    validate_publication(dataset)
+    current = {ev["url"].rstrip("/"): ev for ev in dataset["events"]}
     today = first_possible_today().isoformat()
     active = {e["url"].rstrip("/"): e for e in previous["events"] if e.get("end", "") >= today}
     # Permit ordinary cancellations, but block a disappearing index page or
@@ -1929,7 +2038,7 @@ def select_html(filename: str | None) -> Path:
 def main():
     global HTML_OUT
     parser = argparse.ArgumentParser(description="Update RADAR from sans.org (Python 3.8+)")
-    parser.add_argument("--version", action="version", version="RADAR v1.1.0")
+    parser.add_argument("--version", action="version", version="RADAR v1.2.1")
     parser.add_argument("--html", metavar="FILENAME", help="Choose an HTML file beside this script")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--serve", action="store_true",
@@ -1947,7 +2056,7 @@ def main():
         if args.check or args.serve:
             data = _embedded_block(HTML_OUT.read_text(encoding="utf-8"))[1]
             if args.check:
-                _check_coverage(data, data)
+                validate_publication(data)
                 print(f"Local check passed. {len(data['events'])} events, "
                       f"{data['stats']['total_offerings']} offerings. No live data fetched or files changed.")
                 return

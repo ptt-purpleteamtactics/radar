@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import datetime
 import html
 import io
@@ -16,7 +18,7 @@ import update_radar as radar
 
 ROOT = Path(__file__).resolve().parent
 PUBLISH_MARKER = "<!-- RADAR_PUBLISH_META -->"
-OVERRIDE_MARKER = "var FOCUS_OVERRIDES = {};"
+OVERRIDE_MARKER = '<script id="radar-focus-choices" type="application/json">{}</script>'
 FOCUS_LABELS = {"AI", "Cloud", "Defense", "DFIR", "ICS", "Leadership", "Offense", "OSINT"}
 
 
@@ -36,7 +38,21 @@ def apply_focus_choices(template: str, root: Path) -> str:
                 all(isinstance(tag, str) and tag in FOCUS_LABELS for tag in tags) and
                 len(set(tags)) == len(tags)):
             raise ValueError(f"Check the course code and focus labels for {code!r}.")
-    return template.replace(OVERRIDE_MARKER, "var FOCUS_OVERRIDES = " + json.dumps(choices, sort_keys=True) + ";")
+    return template.replace(OVERRIDE_MARKER, OVERRIDE_MARKER.replace("{}", json.dumps(choices, sort_keys=True)))
+
+
+def verify_script_policy(text: str) -> None:
+    """Fail before deploying if edits would block either inline script."""
+    policies = re.findall(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', text)
+    scripts = re.findall(r"<script>(.*?)</script>", text, re.S)
+    if len(policies) != 1 or len(scripts) != 2:
+        raise ValueError("Expected one RADAR security policy and two inline scripts.")
+    directives = [part.strip().split() for part in policies[0].split(";") if part.strip()]
+    allowed = [d[1:] for d in directives if d[0] == "script-src"]
+    pins = ["'sha256-" + base64.b64encode(hashlib.sha256(js.encode()).digest()).decode() + "'"
+            for js in scripts]
+    if allowed != [pins + ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"]]:
+        raise ValueError("Review inline script changes and refresh the two script-src hashes in index.html. Expected " + " ".join(pins))
 
 
 def timestamp(data: dict) -> datetime.datetime:
@@ -74,6 +90,7 @@ def latest_html(root: Path, url: str) -> tuple[bytes, dict]:
     page = radar._render_html(template.replace(PUBLISH_MARKER, meta), chosen)
     if radar._embedded_block(page.decode("utf-8"))[1] != chosen:
         raise ValueError("The page does not contain the validated snapshot.")
+    verify_script_policy(page.decode("utf-8"))
     return page, chosen
 
 
@@ -106,6 +123,10 @@ def build(root: Path, url: str = "") -> None:
         if icon.is_symlink() or not icon.is_file():
             raise ValueError(f"Missing icon {name}. Upload both PNGs beside build_site.py.")
         outputs[name] = icon.read_bytes()
+    outputs["SHA256SUMS.txt"] = "".join(
+        hashlib.sha256(outputs[name]).hexdigest() + "  " + name + "\n"
+        for name in ("RADAR.zip", "index.html", "radar-48.png", "apple-touch-icon.png")
+    ).encode("ascii")
     if any(p.name not in outputs or p.is_symlink() or not p.is_file() for p in dest.iterdir()):
         raise ValueError("Unexpected files in _site. Move them out before publishing.")
     for name, payload in outputs.items():

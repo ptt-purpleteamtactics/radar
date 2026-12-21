@@ -1,4 +1,4 @@
-RADAR v1.1.0
+RADAR v1.2.1
 Real-time Atlas of Dates, Agendas & Regions
 
 Open index.html in a modern browser. There is no installation step.
@@ -9,6 +9,25 @@ RADAR is an independent community project. It is not affiliated with,
 endorsed by, or sponsored by the SANS Institute. Confirm venue, dates,
 course availability and instructor assignments on the official event
 page before booking travel.
+
+Search by location
+------------------
+Type a city, state, province or country. Press Enter to add it, choose a
+suggestion or paste a comma-separated list. Suggestions count venues by
+event across the full schedule, before other filters. Entering MD and
+Maryland selects the same state. US, UK and UAE work as country names.
+
+Match appears when you enter a second distinct place.
+Any includes events in at least one selected place. Try Paris, Maryland
+to see both destinations. All requires the same event to match every
+place. Try Baltimore, Maryland, United States. Use separate selections
+for separate places. City names can be shared across countries.
+
+Locations carry over to Instructor View and Class Gaps. Use Clear next
+to Locations to remove them. A location requires a physical venue.
+Choose Show in-person only as well to exclude online classes offered
+at a mixed-format event. Regions outside the US are searchable when
+identified by the schedule or recognized by RADAR.
 
 Find a friend
 -------------
@@ -71,8 +90,49 @@ a single recognized RADAR copy if index.html is absent. It never edits
 every dated copy at once. To choose another file, add --html and the
 quoted filename. For example, on macOS or Linux
 
-  python3 update_radar.py --html "radar_v1.1.0_2026-12-20.html" --check
+  python3 update_radar.py --html "radar_v1.2.1_2026-12-20.html" --check
 
 The Update panel also offers local helper mode and JSON import. A
 helper session updates the file shown in its terminal. An imported
 JSON file changes the page in memory until you use Save copy.
+
+Check a downloaded ZIP
+----------------------
+On the published site, open Get app and View SHA-256 checksums. Compare
+the RADAR.zip value with the result from the folder where you saved it.
+
+Windows PowerShell
+  Get-FileHash -Algorithm SHA256 .\RADAR.zip
+
+macOS
+  shasum -a 256 RADAR.zip
+
+Linux
+  sha256sum RADAR.zip
+
+If the values differ, download both files from the same publication
+again before opening the ZIP. A matching checksum checks file integrity.
+The publisher may also enable GitHub artifact attestations so you can
+verify the origin of RADAR.zip with a current GitHub CLI.
+
+Privacy and external services
+-----------------------------
+Search terms, selected names, filters and blackout dates are handled in
+your browser. RADAR does not request device location or include analytics.
+The published site loads from GitHub Pages. Both the hosted and downloaded
+versions can request the following resources when connected.
+
+  unpkg.com                       Leaflet 1.9.4 map code and styles
+  fonts.googleapis.com            Fira Sans stylesheet
+  fonts.gstatic.com               Fira Sans fonts
+  server.arcgisonline.com         Esri map tiles
+  images.contentstack.io          Instructor photos
+  sans.org and www.sans.org       Instructor photos and linked pages
+
+Providers can see your IP address and which resources you request. Tile
+and photo requests can indicate an area or person being viewed. External
+links, including SANS and GIAC, take you to the destination's own site.
+The optional local helper uses 127.0.0.1. Keep its session token private.
+The Python updater, including automated website refreshes, contacts SANS
+for listings and may send a public event location to OpenStreetMap's
+Nominatim service when coordinates are unknown.

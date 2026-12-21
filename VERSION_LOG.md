@@ -1,5 +1,18 @@
 # RADAR release history
 
+## v1.2.1 · December 20, 2026
+
+- Global Map now starts with Classes, Show in-person only, Locations, then Instructors.
+- Locations shows Match All and Any as soon as you enter a second distinct place. The controls hide again when fewer than two remain.
+
+## v1.2.0 · December 20, 2026
+
+- Locations search filters venues by city, state or province, and country across Global Map, Instructor View and Class Gaps. Any combines destinations. All narrows results to a single matching venue.
+- Suggestions, keyboard selection, paste, removable selections and common abbreviations work without an online lookup. Online-only events stay out of location results.
+- The content security policy limits script execution to reviewed inline scripts and the versioned Leaflet file. Focus choices remain independent of executable code.
+- The updater checks schedule structure, source hosts, summary counts and coverage before replacing files. The site builder verifies script hashes and publishes SHA-256 checksums.
+- Get app and the bundled README describe external requests and how to check downloads.
+
 ## v1.1.0 · December 20, 2026
 
 - Event cards and instructor schedules show compact SANS focus tags and linked credentials with acronyms.
