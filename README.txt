@@ -1,4 +1,4 @@
-RADAR v1.4.0
+RADAR v1.6.1
 Real-time Atlas of Dates, Agendas & Regions
 
 Open index.html in a modern browser. There is no installation step.
@@ -9,6 +9,20 @@ RADAR is an independent community project. It is not affiliated with,
 endorsed by, or sponsored by the SANS Institute. Confirm venue, dates,
 course availability and instructor assignments on the official event
 page before booking travel.
+
+Events in progress
+------------------
+A green ring around a pin and an In progress badge on its card mark an
+event from its first through its last scheduled day. This covers the full
+event, including breaks between sessions. RADAR uses the event's time zone
+when recognized and your device's calendar otherwise. The status refreshes
+while the page is open. Motion follows your reduced-motion preference.
+
+The Show events in progress switch sits above the event list, just left
+of In view / All. In narrower panes it reads In progress. Switch it off to
+hide those events from the map and list across all three views. Reset all
+restores it. Select All to include online events. Blackout and date filters
+still indicate unavailable dates.
 
 Follow the map
 --------------
@@ -23,6 +37,18 @@ stays accessible. Save copy includes the entire schedule in either mode.
 
 In Instructor View, choose the instructor first and use Locations below
 to narrow the schedule. The SANS.org link in the top bar opens a new tab.
+
+Search by event name
+--------------------
+Use Event name below Locations. Type part of a title, such as SANSFIRE,
+or combine words in any order, such as Paris March. The list and map
+update as you type. Choose a suggestion by date and location to focus on
+one event. Use the arrow keys and Enter to choose with the keyboard.
+Press Enter without choosing a suggestion to fit all matching pins.
+
+Event name stays active across Global Map, Instructor View and Class Gaps.
+Use the X in the field to clear only the name. Select All above the list
+to include online events and matches beyond the current map.
 
 Search by location
 ------------------
@@ -116,7 +142,7 @@ a single recognized RADAR copy if index.html is absent. It never edits
 every dated copy at once. To choose another file, add --html and the
 quoted filename. For example, on macOS or Linux
 
-  python3 update_radar.py --html "radar_v1.4.0_2026-12-20.html" --check
+  python3 update_radar.py --html "radar_v1.6.1_2026-12-23.html" --check
 
 The Update panel also offers local helper mode and JSON import. A
 helper session updates the file shown in its terminal. An imported

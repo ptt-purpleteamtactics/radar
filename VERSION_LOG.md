@@ -1,5 +1,20 @@
 # RADAR release history
 
+## v1.6.1 · December 23, 2026
+
+- Moved the Show events in progress switch into the event list header, immediately left of In view / All. It stays visible while either pane scrolls.
+
+## v1.6.0 · December 23, 2026
+
+- Events in progress have emerald map pins above overlapping markers, matching cards and a text badge. The Global Map list puts them first.
+- Show events in progress controls all three views. Events are shown by default.
+- The event clock refreshes automatically and uses local event dates where available. Reduced motion keeps the visual cues static.
+
+## v1.5.0 · December 23, 2026
+
+- Added Event name below Locations in all three views. Partial names and words in any order filter the map and list as you type.
+- Choose a dated suggestion to focus on one event or press Enter to fit matching pins. Clearing the name keeps your other filters.
+
 ## v1.4.0 · December 20, 2026
 
 - RADAR checks for new app versions and updated event listings in the background. The top bar shows which changed, with a compact refresh icon on smaller screens.

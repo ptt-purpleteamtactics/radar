@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t9/KNb9IbuSajD15gfxagY2S0ihUEVeMgzaB0v3VQsE=' 'sha256-oOI5bC7N4OueqWVoy1QzspsjnQ4ILTgrYU15ho2nz/4=' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.contentstack.io https://www.sans.org https://sans.org https://server.arcgisonline.com https://unpkg.com/leaflet@1.9.4/dist/images/; connect-src http://127.0.0.1:* https://ptt-purpleteamtactics.github.io/radar/index.html; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t9/KNb9IbuSajD15gfxagY2S0ihUEVeMgzaB0v3VQsE=' 'sha256-UaBaRgpURDP6txHU8mwfFLtNAldo90QRaOoK6Dfi1AM=' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.contentstack.io https://www.sans.org https://sans.org https://server.arcgisonline.com https://unpkg.com/leaflet@1.9.4/dist/images/; connect-src http://127.0.0.1:* https://ptt-purpleteamtactics.github.io/radar/index.html; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>RADAR — Unofficial SANS Training Explorer</title>
-<meta name="radar-version" content="v1.4.0" />
+<meta name="radar-version" content="v1.6.1" />
 <meta name="radar-snapshot" content="2026-12-19T00:50:45+00:00|7f7b5d15df14adbb91f2dfef64b022125dcf8c4f98ccef333d79210848697e14" />
 <meta name="description" content="Explore public SANS training dates, courses, locations and instructors with RADAR, an independent community project." />
 <meta name="theme-color" content="#00132C" />
@@ -1696,6 +1696,25 @@ if (location.protocol === "file:") {
     .cc-top .focus-tags { order:3; flex-basis:100%; }
   }
 
+  #eventNameFilter .inst-search-wrap svg {
+    position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+    color: #54758F; pointer-events: none;
+  }
+  #inpEventSearch { padding-inline: 30px 33px; text-overflow: ellipsis; }
+  #inpEventSearch:focus { text-overflow: clip; }
+  #btnClearEventSearch { display: grid; place-items: center; padding: 0; cursor: pointer; }
+  #btnClearEventSearch:focus-visible { outline: 2px solid #087C88; }
+  #eventMatchCount {
+    margin-left: auto; color: #006474; font-size: 11px; font-weight: 600;
+    letter-spacing: normal; font-variant-numeric: tabular-nums;
+  }
+  #instPickerBox #eventMatchCount { color: #ACEEEE; }
+  #eventSuggest { max-height: 158px; overscroll-behavior: contain; }
+  #eventSuggest .sugg-item { flex: none; padding: 7px 8px; overflow-wrap: anywhere; }
+  #eventSuggest .sugg-meta { gap: 3px; }
+  #eventSuggest .sugg-sub { color: #4C647B; font-size: 11px; }
+  #eventSuggest [aria-selected="true"] { background: #DDF4F6; box-shadow: inset 3px 0 #087C88; }
+
   #locationFilter .label-row { flex-wrap: wrap; }
   #locationFilter .btn-link-reset { padding: 0 2px; }
   #locationSuggest { max-height: 146px; overscroll-behavior: contain; }
@@ -1812,6 +1831,122 @@ if (location.protocol === "file:") {
     .has-release + #sansHome span { display: none; }
     .has-release + #sansHome svg { display: block; }
     .has-release + #sansHome { width: 22px; justify-content: center; }
+  }
+  /* Current events use emerald, independent of the teal class-availability key. */
+  /* The list toolbar stays in place as either pane scrolls. */
+  #listSummary { flex: 1 1 auto; overflow-wrap: anywhere; }
+  .list-detail { white-space: nowrap; }
+  .list-detail::before { content: " · "; }
+  .list-scope button { white-space: nowrap; }
+  #showOngoing {
+    display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 7px;
+    min-height: 28px; padding: 4px 8px; border: 1px solid #D5E0EA; border-radius: 8px;
+    background: #F3F6FA; color: #4D6176; cursor: pointer; white-space: nowrap;
+    font: inherit; font-size: 11px; line-height: 1.1;
+  }
+  .ongoing-label::first-letter { text-transform: uppercase; }
+  #showOngoing[aria-checked="true"] { background: #EDFBF4; border-color: #A4DFBE; color: #09593B; }
+  #showOngoing:hover { border-color: #20A470; }
+  #showOngoing:focus-visible { outline: 2px solid #148D76; outline-offset: 2px; }
+  .ongoing-track {
+    display: flex; align-items: center; flex: none; padding: 2px;
+    width: 25px; height: 14px; background: #718499; border-radius: 10px;
+  }
+  .ongoing-track::before {
+    content: ""; border-radius: 50%; width: 10px; height: 10px; background: white;
+    box-shadow: 0 1px 2px #00132C36;
+  }
+  [aria-checked="true"] .ongoing-track { background: #087C51; }
+  [aria-checked="true"] .ongoing-track::before { transform: translateX(11px); }
+  @container (max-width: 489px) {
+    .list-detail { display: block; font-size: 10.5px; font-weight: 500; }
+    .list-detail::before { content: none; }
+  }
+  @container (max-width: 412px) {
+    .sidebar-list-header { padding-inline: 9px; }
+    #showOngoing { padding-inline: 6px; gap: 5px; }
+    .list-scope button { padding-inline: 6px; gap: 4px; }
+  }
+  @container (max-width: 379px) {
+    .ongoing-prefix { display: none; }
+  }
+  @container (max-width: 340px) {
+    .sidebar-list-header { padding-inline: 7px; gap: 5px; }
+    #listMap svg { display: none; }
+  }
+  @container (max-width: 282px) {
+    .sidebar-list-header { flex-wrap: wrap; }
+    #listSummary { flex-basis: 100%; }
+  }
+
+  .sans-pin.is-ongoing {
+    position: relative; overflow: visible;
+    background: radial-gradient(circle at 36% 22%, #12A969, #04784D 58%, #034D3A) !important;
+    color: #fff !important; border: 2px solid #DCFFEE !important; opacity: 1;
+    box-shadow: 0 0 0 2px #006A44, 0 0 0 5px #25DE8650, 0 0 14px 4px #22DD8370, 0 2px 7px #002A29A3 !important;
+  }
+  .sans-pin.is-ongoing::before, .sans-pin.is-ongoing::after {
+    content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+  }
+  .sans-pin.is-ongoing::before {
+    inset: -8px; border: 2px solid #007C4B; border-inline-color: transparent;
+    transform: rotate(-24deg);
+  }
+  .sans-pin.is-ongoing::after {
+    inset: -6px; border: 2px solid #00AC61; opacity: 0;
+  }
+  /* Preserve the availability cues and the reason for greyed-out listings. */
+  .sans-pin.is-ongoing.gap-pin { border-color: #FF876E !important; }
+  .sans-pin.is-ongoing.tbd-pin { border-color: #FFD17A !important; }
+  .sans-pin.is-ongoing.is-greyed {
+    background: #C6DAD4 !important; color: #134C3A !important; border-color: #73958A !important;
+    opacity: .9;
+  }
+  .legend-row.status-key {
+    margin-top: 6px; padding-top: 6px; border-top: 1px solid #E2E8F0;
+    gap: 6px; white-space: nowrap;
+  }
+  .status-key .leg-dot { margin-left: 9px; width: 13px; height: 13px; background: #CBD5E1; border-color: #94A3B8; }
+  .status-key span[data-tip] { color: #54677D; cursor: help; }
+  .ongoing-key {
+    width: 12px; height: 12px; margin: 0 3px; background: #087E50;
+    border-radius: 50%; border: 1.5px solid #D9FFEB;
+    box-shadow: 0 0 0 1.5px #00834D, 0 0 0 4px #1FD27F39; flex: none;
+  }
+  .event-list .is-ongoing {
+    position: relative; border: 1px solid #5FCA96; border-left: 4px solid #03935A !important;
+    background: linear-gradient(105deg, #E6FBF0, #F8FFFB 65%, white);
+    box-shadow: 0 0 0 1px #08BE6D1F, 0 2px 8px #00723F1F;
+  }
+  .event-list .is-ongoing:hover { border-color: #00A45E; box-shadow: 0 2px 10px #00975940; }
+  .event-list .is-ongoing.is-greyed { background: #F2F7F6; opacity: .8; }
+  .event-list .is-ongoing .stop-num { color: white; background: #086846; border-color: #59DEA7; }
+  .event-list .is-ongoing .ev-item-name, .event-list .is-ongoing .stop-title { color: #06462F; }
+  .ongoing-badge {
+    display: inline-flex; align-items: center; gap: 6px; color: #046039; background: #D2F8E3;
+    border: 1px solid #91DEB3; border-radius: 5px; padding: 2px 6px;
+    font-size: 10px; line-height: 1.2; font-weight: 800; letter-spacing: .055em;
+    text-transform: uppercase; white-space: nowrap; vertical-align: middle;
+  }
+  .stop-body > .ongoing-badge, .sans-tip .ongoing-badge { margin: 0 0 5px; }
+  .ongoing-badge i {
+    display: inline-block; position: relative; width: 6px; height: 6px;
+    border-radius: 50%; background: #00874C; box-shadow: 0 0 4px #00CB7059;
+  }
+  .ongoing-badge i::after {
+    content: ""; position: absolute; inset: -1px; opacity: 0; border: 1px solid #009E51;
+    border-radius: 50%; pointer-events: none;
+  }
+  @keyframes ongoing-orbit { to { transform: rotate(336deg); } }
+  @keyframes ongoing-pulse {
+    0% { transform: scale(.97); opacity: 0; }
+    12% { opacity: .74; }
+    77%, 100% { transform: scale(1.68); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sans-pin.is-ongoing::before { animation: ongoing-orbit 9s linear infinite; }
+    .sans-pin.is-ongoing::after, .ongoing-badge i::after { animation: ongoing-pulse 2.9s ease-out infinite; }
+    .ongoing-track::before { transition: transform .14s ease; }
   }
 </style>
 </head>
@@ -1931,7 +2066,7 @@ if (location.protocol === "file:") {
 
   <div class="header-right">
     <div class="kpi-strip">
-      <div class="kpi-pill"><span class="kpi-dot active"></span><span id="kpiActive">0</span> Active</div>
+      <div class="kpi-pill" data-tip="Active counts matches within your date and availability filters. Green rings mark events in progress today."><span class="kpi-dot active"></span><span id="kpiActive">0</span> Active</div>
       <div class="kpi-pill"><span class="kpi-dot greyed"></span><span id="kpiGreyed">0</span> Greyed Out</div>
     </div>
     <div class="updated-label">
@@ -1978,7 +2113,7 @@ if (location.protocol === "file:") {
         </div>
         <div class="inst-suggest hidden" id="instViewSuggest" aria-label="Matching instructors"></div>
         <div id="placeInstructorSlot" style="display:contents"></div>
-        <div class="guidance">Locations, dates and blackouts carry over. Select All above the list for the full schedule, including online events.</div>
+        <div class="guidance">Locations, event names, dates and blackouts carry over. Select All above the list for the full schedule, including online events.</div>
         <label class="inperson-toggle" data-tip="Hides Virtual (Live) course offerings, so only confirmed in-person or hybrid classes count in class, instructor, level, and date matching. Event sizes and pin counts then use in-person classes, and events with only virtual classes are greyed. Applies to all three tabs.">
           <input type="checkbox" class="chk-inperson-only" />
           <span>Show in-person only</span>
@@ -2024,6 +2159,21 @@ if (location.protocol === "file:") {
             <input type="text" id="inpLocationSearch" role="combobox" placeholder="City, state or country · Enter to add" aria-autocomplete="list" aria-expanded="false" aria-controls="locationSuggest" aria-describedby="placeHelp" autocomplete="off" spellcheck="false" />
             <div id="locationSuggest" class="inst-suggest hidden" role="listbox" aria-label="Matching locations"></div>
             <p id="placeHelp" class="guidance hidden"></p>
+          </div>
+          <div class="filter-group" id="eventNameFilter">
+            <div class="label-row">
+              <label class="filter-label" for="inpEventSearch">Event name</label>
+              <span id="eventMatchCount" role="status" aria-atomic="true"></span>
+            </div>
+            <div class="inst-search-wrap">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="10.5" cy="10.5" r="6.75"/><path d="m15.5 15.5 5 5"/>
+              </svg>
+              <input type="text" id="inpEventSearch" role="combobox" placeholder="Try SANSFIRE or Paris March" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-autocomplete="list" aria-expanded="false" aria-controls="eventSuggest" aria-describedby="eventSearchHelp" />
+              <button type="button" class="inst-clear hidden" id="btnClearEventSearch" aria-label="Clear event name">&times;</button>
+            </div>
+            <div id="eventSuggest" class="inst-suggest hidden" role="listbox" aria-label="Matching events"></div>
+            <span class="release-announcement" id="eventSearchHelp">Type any part of a name. Use the arrow keys to choose a suggestion or press Enter to fit matches on the map.</span>
           </div>
         </div>
 
@@ -2197,6 +2347,12 @@ if (location.protocol === "file:") {
          aria-valuenow="55" title="Drag up or down to resize filters. Double-click to reset."></div>
     <div class="sidebar-list-header">
       <span id="listSummary" role="status" aria-live="polite" aria-atomic="true">Showing 0 events</span>
+      <button type="button" id="showOngoing" role="switch" aria-checked="true"
+              aria-label="Show events in progress" aria-controls="eventList map"
+              data-tip="Show events in progress on the map and in the list, from their first through last scheduled day.">
+        <span class="ongoing-label"><span class="ongoing-prefix">Show events </span>in progress</span>
+        <span class="ongoing-track" aria-hidden="true"></span>
+      </button>
       <div class="list-scope hidden" id="listScope" role="group" aria-label="Events to list">
         <button type="button" id="listMap" aria-pressed="true" aria-controls="eventList" data-tip="Show only matching events with a pin in the visible map area. Pan or zoom to change the list.">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><path d="M8 1v3m0 8v3M1 8h3m8 0h3"/></svg>
@@ -2219,7 +2375,7 @@ if (location.protocol === "file:") {
 </div>
 
 <footer class="radar-footer" id="radarFooter">
-  <span class="radar-version" title="RADAR version">v1.4.0</span>
+  <span class="radar-version" title="RADAR version">v1.6.1</span>
   <span class="rf-text">
     <span class="rf-long">Unofficial community tool. No affiliation with or endorsement by the SANS Institute.</span>
     <span class="rf-short">Unofficial tool. No SANS affiliation or endorsement.</span>
@@ -2237,14 +2393,14 @@ if (location.protocol === "file:") {
 <div class="modal-backdrop" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateHeading">
   <div class="modal-card update-card">
     <div class="modal-head">
-      <h3 id="updateHeading"><span id="updateTitle">Update RADAR</span> <span class="radar-version">v1.4.0</span></h3>
+      <h3 id="updateHeading"><span id="updateTitle">Update RADAR</span> <span class="radar-version">v1.6.1</span></h3>
       <button class="modal-close" id="btnCloseUpdate" aria-label="Close">&times;</button>
     </div>
     <div class="modal-body update-body">
       <p class="modal-disclaimer" id="updateDisclaimer">RADAR is an independent community tool. It is not affiliated with, endorsed by, or sponsored by the SANS Institute. Confirm dates and instructor assignments on the official event pages at sans.org.</p>
       <details id="privacyNote">
         <summary>Privacy and external services</summary>
-        <p>RADAR filters locations, classes, instructor names and blackout dates in your browser. It does not request your device location. Your filters and blackout dates stay out of saved copies.</p>
+        <p>RADAR filters event names, locations, classes, instructor names and blackout dates in your browser. It does not request your device location. Your filters and blackout dates stay out of saved copies.</p>
         <p>GitHub Pages hosts this site. Online resources include Leaflet from unpkg, Fira Sans from Google Fonts, Esri map tiles and instructor photos from Contentstack or SANS. These providers can receive your IP address and file requests, which can reveal the map area or a photo you viewed. Following a link visits the linked site.</p>
         <p>When online, RADAR and its saved HTML copies periodically request the first 4 KB of the published page on GitHub Pages to check the app version and event data. These checks send no filters, instructor names, map coordinates or event data.</p>
         <p>The optional Python updater requests public information from SANS. It may send an unresolved event location to OpenStreetMap’s Nominatim geocoder.</p>
@@ -2318,7 +2474,7 @@ if (location.protocol === "file:") {
           <input type="file" id="fileJsonInput" aria-label="Import public SANS event data JSON" accept=".json,application/json" style="font-size:12px;max-width:100%;" />
           <button class="btn-secondary" id="btnSaveHtml">Save Updated Standalone HTML</button>
         </div>
-        <p id="localDownloadHelp" class="helper-note">Downloads (including <strong>Save copy</strong> in the header) are named <code>radar_v1.4.0_&lt;date&gt;.html</code> and omit filters, personal blackout dates and the current map view. Keep the copy beside the script. It prefers <code>index.html</code>. Add <code>--html "filename.html"</code> to select another copy or use <code>--check</code> to verify the selected file offline.</p>
+        <p id="localDownloadHelp" class="helper-note">Downloads (including <strong>Save copy</strong> in the header) are named <code>radar_v1.6.1_&lt;date&gt;.html</code> and omit filters, personal blackout dates and the current map view. Keep the copy beside the script. It prefers <code>index.html</code>. Add <code>--html "filename.html"</code> to select another copy or use <code>--check</code> to verify the selected file offline.</p>
       </div>
       <div class="change-summary hidden" id="changeSummary" aria-live="polite"></div>
       <div class="update-status" id="liveStatus" role="status" aria-live="polite"></div>
@@ -2817,6 +2973,98 @@ if (location.protocol === "file:") {
   // v14: standalone Live Online-only events have no physical venue and no map pin.
   function isVirtualEvent(ev) { return ev.is_virtual_event === true || ev.lat == null || ev.lng == null; }
   function hasMapPin(ev) { return typeof ev.lat === "number" && typeof ev.lng === "number"; }
+
+  // Dates on a listing are inclusive calendar days in the event's zone.
+  // Keep the clock separate from the date sliders, course dates and snapshot.
+  var ongoingEvents = new Set(), showOngoing = $("showOngoing");
+  var dayFormatters = new Map(), ongoingTimer;
+  var onlineZones = {
+    ET:"America/New_York", EST:"America/New_York", EDT:"America/New_York",
+    CT:"America/Chicago", MT:"America/Denver", PT:"America/Los_Angeles",
+    GMT:"UTC", UTC:"UTC", BST:"Europe/London", JST:"Asia/Tokyo",
+    IST:"Asia/Kolkata", CET:"Europe/Berlin", CEST:"Europe/Berlin", SGT:"Asia/Singapore"
+  };
+  var countryZones = {
+    "Czech Republic":"Europe/Prague", Czechia:"Europe/Prague", Denmark:"Europe/Copenhagen",
+    France:"Europe/Paris", Germany:"Europe/Berlin", India:"Asia/Kolkata", Ireland:"Europe/Dublin",
+    Italy:"Europe/Rome", Japan:"Asia/Tokyo", Netherlands:"Europe/Amsterdam", Norway:"Europe/Oslo",
+    Portugal:"Europe/Lisbon", Qatar:"Asia/Qatar", "Saudi Arabia":"Asia/Riyadh", Singapore:"Asia/Singapore",
+    "South Africa":"Africa/Johannesburg", Spain:"Europe/Madrid", "United Arab Emirates":"Asia/Dubai",
+    "United Kingdom":"Europe/London", Austria:"Europe/Vienna", Belgium:"Europe/Brussels",
+    Sweden:"Europe/Stockholm", Switzerland:"Europe/Zurich", Poland:"Europe/Warsaw",
+    "South Korea":"Asia/Seoul", Finland:"Europe/Helsinki", "New Zealand":"Pacific/Auckland"
+  };
+  function eventZone(ev) {
+    var where = ev.location || "";
+    if (isVirtualEvent(ev)) {
+      var label = /\(([A-Z]{2,4})\)/.exec(where);
+      if (label && onlineZones[label[1]]) return onlineZones[label[1]];
+    }
+    if (ev.country === "United States") {
+      if (/, (CA|WA|NV|OR)$/.test(where)) return "America/Los_Angeles";
+      if (/, AZ$/.test(where)) return "America/Phoenix";
+      if (/, (CO|UT|NM|WY|MT)$/.test(where)) return "America/Denver";
+      if (/, (TX|IL|WI|MN|MO|LA|AL|IA|OK|AR|MS)$/.test(where) || /^Nashville,/.test(where)) return "America/Chicago";
+      if (/, (NY|FL|MD|DC|VA|MA|GA|NC|SC|NJ|PA|OH|CT|DE|VT|NH|ME|RI)$/.test(where)) return "America/New_York";
+    }
+    if (ev.country === "Australia") {
+      if (/^Perth,/.test(where)) return "Australia/Perth";
+      if (/^Brisbane,/.test(where)) return "Australia/Brisbane";
+      if (/^Adelaide,/.test(where)) return "Australia/Adelaide";
+      if (/^Melbourne,/.test(where)) return "Australia/Melbourne";
+      if (/^(Canberra|Sydney),/.test(where)) return "Australia/Sydney";
+    }
+    return Object.prototype.hasOwnProperty.call(countryZones, ev.country) ? countryZones[ev.country] : "";
+  }
+  function eventDay(zone, now) {
+    if (zone) {
+      try {
+        if (!dayFormatters.has(zone)) {
+          dayFormatters.set(zone, new Intl.DateTimeFormat("en-US", {
+            timeZone:zone, year:"numeric", month:"2-digit", day:"2-digit"
+          }));
+        }
+        var parts = {};
+        dayFormatters.get(zone).formatToParts(now).forEach(function(p) { parts[p.type] = p.value; });
+        return Date.UTC(+parts.year, +parts.month - 1, +parts.day);
+      } catch (ignore) { /* Unavailable browser zone. Use the viewer's calendar. */ }
+    }
+    return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+  function updateOngoing() {
+    var now = new Date(), days = new Map(), next = new Set();
+    EVENTS.forEach(function(ev) {
+      var zone = eventZone(ev);
+      if (!days.has(zone)) days.set(zone, eventDay(zone, now));
+      var today = days.get(zone);
+      if (parseIso(ev.start) <= today && today <= parseIso(ev.end)) next.add(ev);
+    });
+    if (next.size === ongoingEvents.size && Array.from(next).every(isOngoing)) return false;
+    ongoingEvents = next;
+    return true;
+  }
+  function isOngoing(ev) { return ongoingEvents.has(ev); }
+  function ongoingClass(ev) { return isOngoing(ev) ? " is-ongoing" : ""; }
+  function ongoingBadge(ev) {
+    return isOngoing(ev) ? '<span class="ongoing-badge"><i aria-hidden="true"></i>In progress</span>' : "";
+  }
+  function watchOngoing() {
+    clearTimeout(ongoingTimer);
+    if (document.hidden) return;
+    if (updateOngoing()) renderAll(false, true);
+    // A quiet tab only refreshes its DOM when an event actually starts or ends.
+    ongoingTimer = setTimeout(watchOngoing, 60050 - Date.now() % 60000);
+  }
+  function setOngoingVisibility(on) {
+    showOngoing.setAttribute("aria-checked", String(on));
+  }
+  showOngoing.addEventListener("click", function() {
+    setOngoingVisibility(showOngoing.getAttribute("aria-checked") !== "true");
+    eventList.scrollTop = 0;
+    renderAll(viewMode === "instructor" ? "force" : false);
+  });
+  updateOngoing();
+
   function liveOnlineBadgeHtml(ev) {
     return isVirtualEvent(ev) ? '<span class="mini-pill live-online" data-tip="Live Online-only event: every class is taught virtually, so it has no map pin.">Live Online</span>' : '';
   }
@@ -3245,24 +3493,24 @@ if (location.protocol === "file:") {
     };
   }
 
-  function pinIconSpec(v, isGreyed) {
-    var sz = pinDiameter(v.tier);
-    return iconSpec('<div class="sans-pin tier-' + esc(v.tier) + (isGreyed ? ' is-greyed' : '') + '" style="width:' + sz +
+  function pinIconSpec(ev, v, isGreyed) {
+    var sz = Math.max(pinDiameter(v.tier), isOngoing(ev) ? 32 : 0);
+    return iconSpec('<div class="sans-pin tier-' + esc(v.tier) + ongoingClass(ev) + (isGreyed ? ' is-greyed' : '') + '" style="width:' + sz +
       'px;height:' + sz + 'px;font-size:' + (sz >= 30 ? 12 : 10.5) + 'px;">' + v.label + '</div>', sz);
   }
 
-  function routePinSpec(isGreyed, num, tbd) {
+  function routePinSpec(ev, isGreyed, num, tbd) {
     var n = Number(num) || 0;
     if (tbd) {
-      return iconSpec('<div class="sans-pin tbd-pin' + (isGreyed ? ' is-greyed' : '') + '" style="width:28px;height:28px;font-size:12px;">' + n + '</div>', 28);
+      return iconSpec('<div class="sans-pin tbd-pin' + ongoingClass(ev) + (isGreyed ? ' is-greyed' : '') + '" style="width:28px;height:28px;font-size:12px;">' + n + '</div>', 28);
     }
-    return iconSpec('<div class="sans-pin inst-route-pin' + (isGreyed ? ' is-greyed' : '') + '" style="width:32px;height:32px;font-size:13px;">' + n + '</div>', 32);
+    return iconSpec('<div class="sans-pin inst-route-pin' + ongoingClass(ev) + (isGreyed ? ' is-greyed' : '') + '" style="width:32px;height:32px;font-size:13px;">' + n + '</div>', 32);
   }
 
   function gapPinSpec(ev, isGreyed, running) {
     var v = eventView(ev);
-    var sz = pinDiameter(v.tier);
-    return iconSpec('<div class="sans-pin ' + (running ? 'run-pin' : 'gap-pin') + (isGreyed ? ' is-greyed' : '') + '" style="width:' + sz +
+    var sz = Math.max(pinDiameter(v.tier), isOngoing(ev) ? 32 : 0);
+    return iconSpec('<div class="sans-pin ' + (running ? 'run-pin' : 'gap-pin') + ongoingClass(ev) + (isGreyed ? ' is-greyed' : '') + '" style="width:' + sz +
       'px;height:' + sz + 'px;font-size:' + (sz >= 30 ? 12 : 10.5) + 'px;">' + v.label + '</div>', sz);
   }
 
@@ -3446,6 +3694,12 @@ if (location.protocol === "file:") {
   // ---------------- Marker layer: reuse markers, update tooltips, rebuild only changed icons ----------------
   function beginMarkers() { closeSpider(); usedMarkerKeys = Object.create(null); }
   function putMarker(key, ev, icon, tipHtml, zOff) {
+    // Leaflet adds the screen Y coordinate. Leave room for both normal and fanned-out pins.
+    var ongoing = isOngoing(ev);
+    if (ongoing) {
+      zOff += 20000;
+      tipHtml = ongoingBadge(ev) + tipHtml;
+    }
     usedMarkerKeys[key] = true;
     var rec = markerCache[key];
     if (rec && (rec.sig !== icon.sig || rec.lat !== ev.lat || rec.lng !== ev.lng)) {
@@ -3464,7 +3718,7 @@ if (location.protocol === "file:") {
     rec = markerCache[key] = { mk: mk, sig: icon.sig, tip: tipHtml, z: zOff, lat: ev.lat, lng: ev.lng };
     if (!LEAFLET_OK) return;
     rec.size = mk.options.icon.options.iconSize[0];
-    mk.getElement().setAttribute("aria-label", ev.name + " · " + ev.dates);
+    mk.getElement().setAttribute("aria-label", ev.name + " · " + ev.dates + (ongoing ? " · In progress" : ""));
     (function bindSpiderFocus() {
       var fel = mk.getElement();
       if (!fel || fel.__spiderFocusBound) return;
@@ -3832,13 +4086,172 @@ if (location.protocol === "file:") {
     return {options:options, term:term, matches:matches, suggest:suggest};
   }
 
-  // One location selection travels with the visitor across all three views.
+  // Match event titles separately from venue, class and instructor text.
+  var eventSearch = $("inpEventSearch"), eventOptions = $("eventSuggest");
+  var eventCursor = -1, chosenEvent = null, eventCommitted = false;
+  var showNameChoices = false, eventTitles = new WeakMap();
+
+  function nameText(text) {
+    return String(text || "").normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "")
+      .replace(/&/g, " and ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+  function eventQuery() {
+    var text = nameText(eventSearch.value);
+    return text ? { words:text.split(" "), selected:chosenEvent } : null;
+  }
+  function titleMatches(ev, query) {
+    if (!query) return true;
+    if (query.selected) return ev === query.selected;
+    var title = eventTitles.get(ev);
+    if (!title) {
+      var name = nameText(ev.name), year = String(ev.start || "").slice(0, 4);
+      // Include the full year for short titles such as SANSFIRE27 and NETSEC27.
+      if (/^20\d\d$/.test(year) && /[a-z]\d\d$/.test(name) && name.endsWith(year.slice(2))) name += " " + year;
+      // A joined query such as "NewYork" may start only at a word boundary.
+      // Otherwise the end of "DFIR" and start of "Europe" would match "fire".
+      var offset = 0;
+      var starts = name.split(" ").map(function(part) {
+        var start = offset;
+        offset += part.length;
+        return start;
+      });
+      title = { name:name, compact:name.replace(/ /g, ""), starts:starts };
+      eventTitles.set(ev, title);
+    }
+    return query.words.every(function(word) {
+      return title.name.includes(word) || (word.length >= 4 && title.starts.some(function(start) {
+        return title.compact.startsWith(word, start);
+      }));
+    });
+  }
+  function closeEventOptions() {
+    showNameChoices = false;
+    eventCursor = -1;
+    eventSearch.removeAttribute("aria-activedescendant");
+    eventSearch.setAttribute("aria-expanded", "false");
+    eventOptions.classList.add("hidden");
+    eventOptions.textContent = "";
+  }
+  function refreshEventOptions() {
+    var count = $("eventMatchCount");
+    if (!FS.eventQuery) { count.textContent = ""; return; }
+    // The list source includes off-screen and online matches. When no class or
+    // instructor is selected yet, offer the available event titles for that view.
+    var matches = listSource ? listSource.rows.map(function(row) { return row.ev; }) :
+      viewMode === "instructor" && selectedInstructor ? [] : EVENTS.filter(function(ev) {
+        return (!FS.inPersonOnly || !isVirtualEvent(ev)) && eventPass(ev, FS);
+      });
+    count.textContent = !matches.length ? "No matches" : matches.length === 1 ? "1 match" : matches.length + " matches";
+    if (!showNameChoices) return;
+    closeEventOptions();
+    if (!matches.length || chosenEvent) return;
+    showNameChoices = true;
+    eventOptions.innerHTML = matches.map(function(ev, i) {
+      var venue = isVirtualEvent(ev) ? "Live Online" : ev.location;
+      var detail = [fmtShortDate(parseIso(ev.start)), venue].filter(Boolean).join(" · ");
+      return '<div class="sugg-item" id="event-choice-' + i + '" role="option" aria-selected="false" data-pick-event="' +
+        esc(ev.id) + '"><span class="sugg-meta"><span class="sugg-name">' + esc(ev.name) +
+        '</span><span class="sugg-sub">' + esc(detail) + '</span></span></div>';
+    }).join("");
+    eventOptions.scrollTop = 0;
+    eventOptions.classList.remove("hidden");
+    eventSearch.setAttribute("aria-expanded", "true");
+    // Reveal suggestions within the resizable pane while keeping the input visible.
+    var panel = $("sidebarFilters"), bounds = panel.getBoundingClientRect();
+    var below = eventOptions.getBoundingClientRect().bottom - bounds.bottom;
+    var above = eventSearch.getBoundingClientRect().top - bounds.top - 21;
+    if (below > 0 && above > 0) panel.scrollTop += Math.min(above, below + 5);
+  }
+  function resetEventName() {
+    chosenEvent = null;
+    eventCommitted = false;
+    eventSearch.value = "";
+    $("btnClearEventSearch").classList.add("hidden");
+    $("eventMatchCount").textContent = "";
+    closeEventOptions();
+  }
+  function clearEventName() {
+    resetEventName();
+    eventList.scrollTop = 0;
+    renderAll(viewMode === "instructor" ? "force" : false);
+    if (placePills.length) fitSearchResults();
+    else restorePlaceView();
+  }
+  function commitEventName(ev) {
+    if (ev) {
+      chosenEvent = ev;
+      eventSearch.value = ev.name;
+      eventSearch.select();
+      eventSearch.scrollLeft = 0;
+    }
+    if (!nameText(eventSearch.value)) { clearEventName(); return; }
+    eventCommitted = true;
+    closeEventOptions();
+    eventList.scrollTop = 0;
+    renderAll(false);
+    fitSearchResults();
+  }
+  function typeEventName() {
+    chosenEvent = null;
+    eventCommitted = false;
+    closeEventOptions();
+    if (!eventSearch.value) { clearEventName(); return; }
+    $("btnClearEventSearch").classList.remove("hidden");
+    showNameChoices = true;
+    eventList.scrollTop = 0;
+    scheduleRender(false);
+  }
+  eventSearch.addEventListener("input", function(e) { if (!e.isComposing) typeEventName(); });
+  eventSearch.addEventListener("compositionend", typeEventName);
+  eventSearch.addEventListener("blur", closeEventOptions);
+  eventSearch.addEventListener("focus", function() {
+    if (!chosenEvent && eventSearch.value && FS) { showNameChoices = true; refreshEventOptions(); }
+  });
+  eventSearch.addEventListener("keydown", function(e) {
+    if (e.isComposing) return;
+    var key = e.key;
+    if (key === "Escape" && showNameChoices) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeEventOptions();
+    } else if (key === "Enter") {
+      e.preventDefault();
+      var row = eventOptions.children[eventCursor];
+      commitEventName(row ? EVENT_BY_ID[row.dataset.pickEvent] : null);
+    } else if (key === "ArrowDown" || key === "ArrowUp") {
+      if (!eventOptions.children.length && eventSearch.value && !chosenEvent) {
+        showNameChoices = true;
+        renderAll(false);
+      }
+      var n = eventOptions.children.length;
+      if (!n) return;
+      e.preventDefault();
+      if (eventCursor >= 0) eventOptions.children[eventCursor].setAttribute("aria-selected", "false");
+      eventCursor = key === "ArrowDown" ? (eventCursor + 1) % n : (eventCursor <= 0 ? n : eventCursor) - 1;
+      var option = eventOptions.children[eventCursor];
+      option.setAttribute("aria-selected", "true");
+      eventSearch.setAttribute("aria-activedescendant", option.id);
+      option.scrollIntoView({block:"nearest"});
+    }
+  });
+  eventOptions.addEventListener("mousedown", function(e) { e.preventDefault(); });
+  eventOptions.addEventListener("click", function(e) {
+    var row = e.target.closest("[data-pick-event]");
+    if (row) commitEventName(EVENT_BY_ID[row.dataset.pickEvent]);
+  });
+  $("btnClearEventSearch").addEventListener("click", function() {
+    clearEventName();
+    eventSearch.focus({preventScroll:true});
+  });
+
+  // Locations and event names travel together across all three views.
   var placeIndex = createPlaceIndex(EVENTS), placePills = [], placeMode = "any";
   var placeInput = $("inpLocationSearch"), placeList = $("locationSuggest");
   var placeChoices = [], cursorPlace = -1;
 
-  function locationPass(ev, f) {
-    return !f.places.length || placeIndex.matches(ev, f.places, f.placeMode);
+  function eventPass(ev, f) {
+    return (f.showOngoing || !isOngoing(ev)) && titleMatches(ev, f.eventQuery) &&
+      (!f.places.length || placeIndex.matches(ev, f.places, f.placeMode));
   }
   function locationTerms() {
     var terms = placePills.slice(), typing = placeIndex.term(placeInput.value);
@@ -3892,7 +4305,7 @@ if (location.protocol === "file:") {
     placeList.classList.remove("hidden");
     placeInput.setAttribute("aria-expanded", "true");
   }
-  // Bring committed venues into view, without flying the map on each keystroke.
+  // Fit confirmed locations or event searches without moving the map on each keystroke.
   var previousPlaceView = null;
   // A desktop sidebar takes layout space, but a tablet sidebar covers map pixels.
   // Leave the legend and upper controls clear when fitting a group of venues.
@@ -3907,8 +4320,8 @@ if (location.protocol === "file:") {
       paddingBottomRight:[36, Math.max(32, bottom)], maxZoom:maxZoom, animate:false
     });
   }
-  function fitSelectedVenues() {
-    if (!LEAFLET_OK || !placePills.length) return;
+  function fitSearchResults() {
+    if (!LEAFLET_OK || (!placePills.length && !eventCommitted)) return;
     var coords = Object.keys(markerCache).map(function(k) {
       return [markerCache[k].lat, markerCache[k].lng];
     });
@@ -3934,7 +4347,7 @@ if (location.protocol === "file:") {
     drawPlaces();
     eventList.scrollTop = 0;
     renderAll(false);
-    if (placePills.length) fitSelectedVenues();
+    if (placePills.length || eventCommitted) fitSearchResults();
     else restorePlaceView();
   }
   function addPlaces(choices) {
@@ -3949,7 +4362,7 @@ if (location.protocol === "file:") {
       .split(/[,;\r\n]+/).map(placeIndex.term).filter(Boolean);
   }
   function clearPlaces() {
-    restorePlaceView();
+    if (!eventCommitted) restorePlaceView();
     placePills.length = 0;
     placeInput.value = "";
     placeMode = "any";
@@ -4024,6 +4437,7 @@ if (location.protocol === "file:") {
     clearPlaces();
     eventList.scrollTop = 0;
     renderAll(viewMode === "instructor" ? "force" : false);
+    if (eventCommitted) fitSearchResults();
     placeInput.focus({preventScroll:true});
   });
 
@@ -4036,7 +4450,9 @@ if (location.protocol === "file:") {
     var instructors = instructorTerms();
     return {
       mode: viewMode,
+      showOngoing: showOngoing.getAttribute("aria-checked") === "true",
       places: locationTerms(),
+      eventQuery: eventQuery(),
       placeMode: placeMode,
       terms: includeTerms(),
       includeMode: includeMode,
@@ -4309,7 +4725,7 @@ if (location.protocol === "file:") {
 
   function evaluateEventGlobal(ev, f) {
     f = f || filters();
-    var visible = locationPass(ev, f);
+    var visible = eventPass(ev, f);
     if (f.brand && ev.brand_group !== f.brand) visible = false;
     else if (f.type && ev.event_type !== f.type) visible = false;
     else if (f.netwars && !ev.has_netwars) visible = false;
@@ -4342,9 +4758,11 @@ if (location.protocol === "file:") {
   }
 
   function legendGreyRow() {
-    return '<div class="legend-row" style="margin-top:6px;padding-top:6px;border-top:1px solid #E2E8F0;">' +
-      '<span class="leg-dot" style="width:13px;height:13px;background:#CBD5E1;border-color:#94A3B8;"></span>' +
-      '<span style="color:#64748B;">Greyed Out (Outside dates / blocked' + (inPersonOnly ? ' / virtual only' : '') + ')</span></div>';
+    var greyReason = 'Outside the selected dates or blocked' + (inPersonOnly ? ' or virtual only' : '');
+    return '<div class="legend-row status-key">' +
+      '<span class="ongoing-key" aria-hidden="true"></span>In progress' +
+      '<span class="leg-dot" aria-hidden="true"></span>' +
+      '<span data-tip="' + greyReason + '" aria-label="Greyed out: ' + greyReason + '">Greyed out</span></div>';
   }
 
   function renderLegend() {
@@ -4441,10 +4859,16 @@ if (location.protocol === "file:") {
     });
     $("kpiActive").textContent = rows.length - greyed;
     $("kpiGreyed").textContent = greyed;
-    var label = opt.code ? pluralCount(rows.length - running, "gap") + (running ? " · " + running + " running" : "") :
-      pluralCount(rows.length, viewMode === "instructor" ? "stop" : "event") +
-      (online ? " · " + online + " online" : greyed ? " · " + greyed + " greyed" : "");
-    listSummary.textContent = label;
+    listSummary.textContent = opt.code ? pluralCount(rows.length - running, "gap") :
+      pluralCount(rows.length, viewMode === "instructor" ? "stop" : "event");
+    var detail = opt.code ? (running ? running + " running" : "") :
+      (online ? online + " online" : greyed ? greyed + " greyed" : "");
+    if (detail) {
+      var countNote = document.createElement("span");
+      countNote.className = "list-detail";
+      countNote.textContent = detail;
+      listSummary.append(" ", countNote);
+    }
     if (opt.summary) opt.summary(rows, matches);
     if (!rows.length) {
       var msg = src.empty;
@@ -4522,12 +4946,13 @@ if (location.protocol === "file:") {
         '<div class="tip-sub">' + esc(ev.venue) + ' (' + esc(ev.brand_group) + ')</div>' +
         '<span class="tip-badge ' + (state.isGreyed ? 'grey' : '') + '">' + esc(sizeText(v)) +
         (state.isGreyed ? ' &middot; Greyed Out' : '') + '</span>';
-      if (hasMapPin(ev)) putMarker("g:" + ev.id, ev, pinIconSpec(v, state.isGreyed), tipHtml, zOff);
+      if (hasMapPin(ev)) putMarker("g:" + ev.id, ev, pinIconSpec(ev, v, state.isGreyed), tipHtml, zOff);
       listItems.push({ ev: ev, state: state, v: v });
     }
     endMarkers();
 
     listItems.sort(function(a, b) {
+      if (isOngoing(a.ev) !== isOngoing(b.ev)) return isOngoing(a.ev) ? -1 : 1;
       if (a.state.isGreyed !== b.state.isGreyed) return a.state.isGreyed ? 1 : -1;
       return a.ev.start.localeCompare(b.ev.start);
     });
@@ -4535,12 +4960,12 @@ if (location.protocol === "file:") {
     listItems.forEach(function(item) {
       var ev = item.ev, state = item.state, v = item.v;
       item.grey = state.isGreyed;
-      item.html = '<div class="ev-item tier-' + esc(v.tier) + (state.isGreyed ? ' is-greyed' : '') + '" data-ev-id="' + esc(ev.id) + '">' +
+      item.html = '<div class="ev-item tier-' + esc(v.tier) + ongoingClass(ev) + (state.isGreyed ? ' is-greyed' : '') + '" data-ev-id="' + esc(ev.id) + '">' +
         '<div class="ev-item-top"><div class="ev-item-name">' + esc(ev.name) + '</div>' + countChipHtml(v) + '</div>' +
         '<div class="ev-item-meta"><span>' + esc(ev.dates) + ' &middot; ' + esc(ev.location) + '</span>' +
         (isVirtualEvent(ev) ? '' : '<span>' + esc(ev.venue) + ' (' + esc(ev.brand_group) + ')</span>') + '</div>' +
         '<div class="ev-badges-row">' +
-        liveOnlineBadgeHtml(ev) +
+        ongoingBadge(ev) + liveOnlineBadgeHtml(ev) +
         (isSummit(ev) ? '<span class="mini-pill summit">' + esc(ev.event_type) + '</span>' : '') +
         (ev.has_netwars ? '<span class="mini-pill netwars">&#9876; NetWars</span>' : '') +
         (ev.has_special_events ? '<span class="mini-pill special">&#10024; ' + (Number(ev.special_event_count) || 0) + ' Special</span>' : '') +
@@ -4552,7 +4977,9 @@ if (location.protocol === "file:") {
         '</div>';
     });
     bindEventList(listItems, EVENTS.length ?
-      (f.places.length > 1 && f.placeMode === "all" ? "No events match all filters. For separate destinations, set Locations to Any." :
+      (!f.showOngoing && ongoingEvents.size ? "No matching events. Check your filters or turn on Show events in progress." :
+       f.eventQuery ? "No events match this name and the current filters. Try a shorter name or clear a filter." :
+       f.places.length > 1 && f.placeMode === "all" ? "No events match all filters. For separate destinations, set Locations to Any." :
        f.places.length ? "No events match these filters. Check the location or clear it to include online events." :
        "No events match the current filters.") :
       "No event data loaded. Use Update > Import saved event data to load a sans_events_data.json.");
@@ -4662,13 +5089,13 @@ if (location.protocol === "file:") {
   function instructorEventCount(name) {
     var rec = offeredRecord(INSTRUCTOR_INDEX[name]);
     var f = filters();
-    return rec ? rec.stops.filter(function(stop) { return locationPass(stop.ev, f); }).length : 0;
+    return rec ? rec.stops.filter(function(stop) { return eventPass(stop.ev, f); }).length : 0;
   }
 
   function tbdClassCount() {
     var n = 0, f = filters();
     EVENTS.forEach(function(ev) {
-      if (!locationPass(ev, f)) return;
+      if (!eventPass(ev, f)) return;
       ev.courses.forEach(function(c) { if (offered(c) && courseNeedsInstructor(c)) n++; });
     });
     return n;
@@ -4734,7 +5161,7 @@ if (location.protocol === "file:") {
     if (!names.length && close.length) {
       listEl.innerHTML = '<div class="sugg-dym">Did you mean</div>' + close.slice(0, SUGGEST_MAX).map(function(nm) {
         var n = instructorEventCount(nm);
-        var sub = n ? n + " event" + (n === 1 ? "" : "s") + (inPersonOnly ? " in person" : "") : (filters().places.length ? "No classes in these locations" : inPersonOnly ? "No in-person classes" : "No classes");
+        var sub = n ? n + " event" + (n === 1 ? "" : "s") + (inPersonOnly ? " in person" : "") : (filters().eventQuery ? "No classes at matching events" : filters().places.length ? "No classes in these locations" : inPersonOnly ? "No in-person classes" : "No classes");
         return '<button type="button" class="sugg-item sugg-close" data-pick-inst="' + esc(nm) + '">' +
           avatarHtml(INSTRUCTOR_INDEX[nm].photo, nm, "sugg-avatar", "sugg-initials", true) +
           '<span class="sugg-meta"><span class="sugg-name">Did you mean ' + esc(nm) + '?</span><span class="sugg-sub">' + esc(sub) + '</span></span></button>';
@@ -4746,7 +5173,7 @@ if (location.protocol === "file:") {
         var info = INSTRUCTOR_INDEX[nm];
         var n = instructorEventCount(nm);
         var sub = n ? n + " event" + (n === 1 ? "" : "s") + (inPersonOnly ? " in person" : "") :
-          (filters().places.length ? "No classes in these locations" : inPersonOnly ? "No in-person classes" : "No classes");
+          (filters().eventQuery ? "No classes at matching events" : filters().places.length ? "No classes in these locations" : inPersonOnly ? "No in-person classes" : "No classes");
         return '<button type="button" class="sugg-item" data-pick-inst="' + esc(nm) + '">' +
           avatarHtml(info.photo, nm, "sugg-avatar", "sugg-initials", true) +
           '<span class="sugg-meta"><span class="sugg-name">' + esc(nm) + '</span><span class="sugg-sub">' + esc(sub) + '</span></span></button>';
@@ -4954,7 +5381,7 @@ if (location.protocol === "file:") {
     var running = [], gaps = [], unknown = [];
     EVENTS.forEach(function(ev) {
       if (inPersonOnly && isVirtualEvent(ev)) return;
-      if (!locationPass(ev, f)) return;
+      if (!eventPass(ev, f)) return;
       if (!ev.courses.length) { unknown.push(ev); return; }
       (eventRunsCourse(ev, code) ? running : gaps).push(ev);
     });
@@ -5027,12 +5454,12 @@ if (location.protocol === "file:") {
     function card(item) {
       var ev = item.ev, ds = item.ds, v = eventView(ev), bucket = gapSizeBucket(ev);
       var lc = code.toLowerCase();
-      return '<div class="ev-item tier-' + esc(v.tier) + (ds.isGreyed ? ' is-greyed' : '') + (item.running ? ' is-running-here' : '') + '" data-ev-id="' + esc(ev.id) + '">' +
+      return '<div class="ev-item tier-' + esc(v.tier) + ongoingClass(ev) + (ds.isGreyed ? ' is-greyed' : '') + (item.running ? ' is-running-here' : '') + '" data-ev-id="' + esc(ev.id) + '">' +
         '<div class="ev-item-top"><div class="ev-item-name">' + esc(ev.name) + '</div>' + countChipHtml(v) + '</div>' +
         '<div class="ev-item-meta"><span>' + esc(ev.dates) + ' &middot; ' + esc(ev.location) + '</span>' +
         '<span>' + esc(ev.venue) + ' (' + esc(ev.brand_group) + ')</span></div>' +
         '<div class="ev-badges-row">' +
-        liveOnlineBadgeHtml(ev) +
+        ongoingBadge(ev) + liveOnlineBadgeHtml(ev) +
         '<span class="mini-pill">' + esc(bucket === "TBD" ? "Size TBD" : bucket === "Virtual" ? "Virtual only" : bucket) + '</span>' +
         '<span class="mini-pill' + (isSummit(ev) ? ' summit' : '') + '">' + esc(ev.event_type || "Training Event") + '</span>' +
         '</div>' +
@@ -5069,8 +5496,8 @@ if (location.protocol === "file:") {
     var tbdMode = pinned === TBD_LABEL;
     var base = !tbdMode && pinned ? INSTRUCTOR_INDEX[pinned] : null;
     var rec = tbdMode ? buildTbdRecord() : (base ? offeredRecord(base) : null);
-    if (rec && f.places.length) {
-      rec = Object.assign({}, rec, {stops: rec.stops.filter(function(stop) { return locationPass(stop.ev, f); })});
+    if (rec && (!f.showOngoing || f.places.length || f.eventQuery)) {
+      rec = Object.assign({}, rec, {stops: rec.stops.filter(function(stop) { return eventPass(stop.ev, f); })});
     }
     var profileArea = $("instProfileArea");
 
@@ -5078,7 +5505,9 @@ if (location.protocol === "file:") {
       currentInstRecord = null;
       endMarkers();
       var msg;
-      if ((tbdMode || base) && f.places.length) msg = "No matching classes in the selected locations. Clear Locations to see the full schedule.";
+      if ((tbdMode || base) && !f.showOngoing && ongoingEvents.size) msg = "No stops match. Check your filters or turn on Show events in progress.";
+      else if ((tbdMode || base) && f.eventQuery) msg = "No matching classes for this event search. Try a shorter name or clear Event name.";
+      else if ((tbdMode || base) && f.places.length) msg = "No matching classes in the selected locations. Clear Locations to see the full schedule.";
       else if (tbdMode) msg = inPersonOnly ? "No in-person classes currently need an instructor." : "No classes currently need an instructor.";
       else if (base) msg = base.name + " has no in-person classes in this dataset. Uncheck “Show in-person only” to see all of their classes.";
       else if (r.kind === "many") msg = r.options.length + " instructors match. Pick one from the list.";
@@ -5148,7 +5577,7 @@ if (location.protocol === "file:") {
         '<div class="tip-sub">' + esc(ev.venue) + ' (' + esc(ev.brand_group) + ')</div>' +
         '<span class="tip-badge ' + (ds.isGreyed ? 'grey' : '') + '">' + (tbdMode ? 'Needs instructor: ' : 'Teaching: ') + esc(courseCodes) +
         (ds.isGreyed ? ' &middot; Greyed Out' : '') + '</span>';
-      if (hasMapPin(ev)) putMarker("i:" + ev.id, ev, routePinSpec(ds.isGreyed, num, tbdMode), tipHtml, ds.isGreyed ? -300 : 500 + num);
+      if (hasMapPin(ev)) putMarker("i:" + ev.id, ev, routePinSpec(ev, ds.isGreyed, num, tbdMode), tipHtml, ds.isGreyed ? -300 : 500 + num);
 
       var coursesHtml = stop.courses.map(function(c) {
         return '<div class="stop-course-row">' +
@@ -5161,9 +5590,9 @@ if (location.protocol === "file:") {
       }).join("");
 
       stops.push({ ev:ev, grey:ds.isGreyed, classes:stop.courses.length, html:
-        '<div class="stop-card' + (ds.isGreyed ? ' is-greyed' : '') + '" data-ev-id="' + esc(ev.id) + '">' +
+        '<div class="stop-card' + ongoingClass(ev) + (ds.isGreyed ? ' is-greyed' : '') + '" data-ev-id="' + esc(ev.id) + '">' +
         '<div class="stop-num">' + num + '</div>' +
-        '<div class="stop-body">' +
+        '<div class="stop-body">' + ongoingBadge(ev) +
         '<div class="stop-date">Event · ' + esc(ev.dates) + '</div>' +
         '<div class="stop-title">' + esc(ev.name) + (isVirtualEvent(ev) ? ' <span class="mini-pill live-online">Live Online</span>' : '') + '</div>' +
         '<div class="stop-loc">' + (isVirtualEvent(ev) ? esc(ev.location) + ' &middot; no map pin' : esc(ev.location) + ' &middot; ' + esc(ev.venue) + ' (' + esc(ev.brand_group) + ')') + '</div>' +
@@ -5213,8 +5642,8 @@ if (location.protocol === "file:") {
     }, 120);
   }
 
-  function renderAll(fitReq) {
-    radarPing();
+  function renderAll(fitReq, clockChange) {
+    if (!clockChange) radarPing();
     cancelScheduledRender();
     var fit = fitReq === "force" || pendingFit === "force" ? "force" : (fitReq || pendingFit);
     pendingFit = false;
@@ -5231,13 +5660,16 @@ if (location.protocol === "file:") {
     } else {
       renderGlobalMode();
     }
+    refreshEventOptions();
   }
 
   function setViewMode(mode) {
     viewMode = mode;
     closePlaceList();
     var slot = mode === "instructor" ? "placeInstructorSlot" : mode === "gaps" ? "placeGapSlot" : "placeGlobalSlot";
+    closeEventOptions();
     $(slot).appendChild($("locationFilter"));
+    $(slot).appendChild($("eventNameFilter"));
     $("sidebarFilters").scrollTop = 0;
     if (innerWidth <= 600 && LEAFLET_OK) setSidebarOpen(mode !== "global");
     $("btnModeGlobal").classList.toggle("active", mode === "global");
@@ -5261,7 +5693,7 @@ if (location.protocol === "file:") {
 
     eventList.scrollTop = 0;
     renderAll(mode === "instructor" ? "force" : false);
-    if (mode === "global" && placePills.length) fitSelectedVenues();
+    if (mode === "global" && (placePills.length || eventCommitted)) fitSearchResults();
     else if (mode === "global") {
       map.flyTo(REGIONS.world.center, REGIONS.world.zoom, { duration: 0.6 });
     }
@@ -5694,7 +6126,7 @@ if (location.protocol === "file:") {
 
   (function applyTooltips() {
     var tips = {
-      btnModeGlobal: "Global Map: browse and filter public SANS training events by class, instructor, region, dates, and more.",
+      btnModeGlobal: "Global Map: browse and filter public SANS training events by name, class, instructor, region, dates and more.",
       btnModeInstructor: "Instructor View: pick one instructor to see their teaching schedule in date order, with a travel route. Choose TBD (Needs Instructor) to list classes that still need someone.",
       btnModeGaps: "Class Gaps: pick a class to see the events where it is NOT running, so you can look into why.",
       btnToggleSidebar: "Show or hide the filters panel.",
@@ -5704,6 +6136,7 @@ if (location.protocol === "file:") {
       btnResetWorld: "Zoom the map back out to the whole world.",
       btnResetAll: "Clear all Global Map filters, the date range, and blackout dates.",
       btnResetGaps: "Clear the selected class in Class Gaps.",
+      btnClearEventSearch: "Clear the event name and keep the other filters.",
       btnLocationMatchAll: "Find a venue that matches every location, such as Baltimore, Maryland and United States.",
       btnLocationMatchAny: "Find events in any selected location, such as Paris or Maryland.",
       btnMatchAll: "Match All: show only events that run every selected class.",
@@ -6063,6 +6496,7 @@ if (location.protocol === "file:") {
   });
 
   $("btnResetAll").addEventListener("click", function() {
+    resetEventName();
     clearPlaces();
     inpCourse.value = "";
     includePills.length = 0;
@@ -6089,6 +6523,7 @@ if (location.protocol === "file:") {
     btnFilterCommunity.setAttribute("aria-pressed", "false");
     chkGreyTbd.checked = false;
     setInPersonOnly(false);
+    setOngoingVisibility(true);
     blackouts = [];
     blkStart.value = blkEnd.value = "";
     $("blackoutNote").textContent = "Leave the end blank to block one day.";
@@ -6347,8 +6782,12 @@ if (location.protocol === "file:") {
   function installDataset(data) {
     window.SANS_DATA = DATA = data;
     EVENTS = data.events;
+    updateOngoing();
     dataVersion++;
     indexEvents();
+    chosenEvent = chosenEvent && EVENT_BY_ID[chosenEvent.id] && EVENT_BY_ID[chosenEvent.id].name === chosenEvent.name ?
+      EVENT_BY_ID[chosenEvent.id] : null;
+    closeEventOptions();
     placeIndex = createPlaceIndex(EVENTS);
     closePlaceList();
     drawPlaces();
@@ -6489,7 +6928,7 @@ if (location.protocol === "file:") {
     var d = new Date(DATA && DATA.updated_iso ? DATA.updated_iso : NaN);
     if (isNaN(d.getTime())) d = new Date();
     function pad(n) { return (n < 10 ? "0" : "") + n; }
-    return "radar_v1.4.0_" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".html";
+    return "radar_v1.6.1_" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".html";
   }
 
   function downloadStandalone() {
@@ -6703,7 +7142,13 @@ if (location.protocol === "file:") {
     showBanner("error", "RADAR could not finish loading.", errText(err) +
       ". Reload the page. If this keeps happening, re-download index.html or re-run update_radar.py.", "boot");
   }
-  if (booted) startReleaseChecks();
+  if (booted) {
+    startReleaseChecks();
+    document.addEventListener("visibilitychange", watchOngoing);
+    window.addEventListener("pageshow", watchOngoing);
+    window.addEventListener("focus", watchOngoing);
+    watchOngoing();
+  }
 })();
 </script>
 </body>
